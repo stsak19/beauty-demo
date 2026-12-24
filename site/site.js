@@ -27,22 +27,24 @@
   const PACKS = [
     { name: 'Φόρμα', price: site.prices.form },
     { name: 'Φόρμα + Σελίδα', price: site.prices.page },
+    { name: 'Ραντεβού + Πληρωμές', price: site.prices.booking },
     { name: 'Πλήρες', price: site.prices.full },
   ]
   const FEATURES = [
-    { name: 'Ψηφιακή φόρμα, υπογραφή, QR', in: [2, 2, 2] },
-    { name: 'Λίστα και καρτέλα πελατών', in: [2, 2, 2] },
-    { name: 'Λογότυπο και χρώματά σας', in: [2, 2, 2] },
-    { key: 'page', name: 'Σελίδα με θεραπείες', in: [0, 2, 2] },
-    { key: 'reviews', name: 'Αξιολογήσεις και follow', in: [1, 2, 2] },
-    { key: 'calendar', name: 'Ημερολόγιο ραντεβού', in: [0, 1, 2] },
-    { key: 'newsletter', name: 'Newsletter', note: 'Mailchimp σε προετοιμασία', in: [1, 1, 2] },
-    { key: 'photos', name: 'Φωτογραφίες πριν και μετά', in: [1, 1, 2] },
-    { key: 'roles', name: 'Ρόλοι προσωπικού', in: [0, 0, 2] },
-    { key: 'offers', name: 'Προσφορές', note: 'τις βάζετε εσείς στη σελίδα σας', in: [0, 0, 2] },
-    { key: 'payments', name: 'Πληρωμές', note: 'δέσμευση ποσού με το ημερολόγιο, σε προετοιμασία', in: [0, 1, 1] },
+    { name: 'Ψηφιακή φόρμα, υπογραφή, QR', in: [2, 2, 2, 2] },
+    { name: 'Λίστα και καρτέλα πελατών', in: [2, 2, 2, 2] },
+    { name: 'Λογότυπο και χρώματά σας', in: [2, 2, 2, 2] },
+    { key: 'page', name: 'Σελίδα με θεραπείες', in: [0, 2, 0, 2] },
+    { key: 'reviews', name: 'Αξιολογήσεις και follow', in: [1, 2, 1, 2] },
+    { key: 'calendar', name: 'Ημερολόγιο ραντεβού', in: [0, 1, 2, 2] },
+    { key: 'payments', name: 'Πληρωμές', note: 'κράτηση με προπληρωμή, σε προετοιμασία', in: [0, 1, 2, 1] },
+    { key: 'newsletter', name: 'Newsletter', note: 'Mailchimp σε προετοιμασία', in: [1, 1, 1, 2] },
+    { key: 'photos', name: 'Φωτογραφίες πριν και μετά', in: [1, 1, 1, 2] },
+    { key: 'roles', name: 'Ρόλοι προσωπικού', in: [0, 0, 0, 2] },
+    { key: 'offers', name: 'Προσφορές', note: 'τις βάζετε εσείς στη σελίδα σας', in: [0, 0, 0, 2] },
   ]
   const CHOICES = FEATURES.filter((f) => f.key)
+  const PAYMENTS = FEATURES.find((f) => f.key === 'payments')
   const TICK = '<svg viewBox="0 0 20 20" role="img" aria-label="Περιλαμβάνεται"><path d="M3 10.5l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'
   const CELL = ['<span aria-label="Δεν προσφέρεται">–</span>', '<span class="addon">πρόσθετο</span>', TICK]
   $('matrix').tBodies[0].innerHTML = FEATURES.map((f) => {
@@ -53,13 +55,14 @@
 
   const quote = (list) => list.map((f) => f.name.toLowerCase()).join(', ')
   function choose(needs) {
-    let pack = PACKS.findIndex((_, i) => needs.every((f) => f.in[i] > 0))
-    const extras = (i) => needs.filter((f) => f.in[i] === 1)
-    // With every add-on that the full package includes, the full one is the simpler answer.
-    const all = pack === 1 && CHOICES.filter((f) => f.in[1] === 1 && f.in[2] === 2).every((f) => needs.includes(f))
-    if (all) pack = 2
-    const free = CHOICES.filter((f) => f.in[pack] === 2 && !needs.includes(f))
-    return { pack, extras: extras(pack), free }
+    const fits = PACKS.map((_, pack) => ({
+      pack,
+      extras: needs.filter((f) => f.in[pack] === 1),
+      free: CHOICES.filter((f) => f.in[pack] === 2 && !needs.includes(f)),
+    })).filter(({ pack }) => needs.every((f) => f.in[pack] > 0))
+    // The closest package has the fewest add-ons and the fewest things nobody asked for. In a tie, the smaller one.
+    const off = (x) => x.extras.length + x.free.length
+    return fits.reduce((best, x) => (off(x) < off(best) ? x : best))
   }
   function letter({ pack, extras }) {
     return `Καλησπέρα,\n\nμε ενδιαφέρει το πακέτο «${PACKS[pack].name}»${extras.length ? ` με πρόσθετα: ${quote(extras)}` : ''}. Θα ήθελα μια προσφορά.\n\nΙνστιτούτο: \nΌνομα: \nΤηλέφωνο: `
@@ -73,7 +76,8 @@
     $('matrix').dataset.pick = pack
     document.querySelectorAll('[data-pack]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pack) === pack)))
     $('pick').textContent = PACKS[pack].name
-    $('extra').textContent = extras.length ? `Με πρόσθετα: ${quote(extras)}.` : ''
+const soon = PAYMENTS.in[pack] === 2 || needs.includes(PAYMENTS)
+    $('extra').textContent = [extras.length && `Με πρόσθετα: ${quote(extras)}.`, soon && 'Οι πληρωμές ετοιμάζονται.'].filter(Boolean).join(' ')
     $('why').textContent = free.length ? `Περιλαμβάνει και: ${quote(free)}.` : ''
     $('price').textContent = PACKS[pack].price ? `${PACKS[pack].price}${extras.length ? ', συν τα πρόσθετα' : ''}` : 'Τιμή με προσφορά'
     dispatchEvent(new CustomEvent('pack', { detail: { pack, level: 3 + needs.length } }))
@@ -82,16 +86,19 @@
   }
   const mark = (keys) => CHOICES.forEach((f) => { $(`need-${f.key}`).checked = keys.includes(f.key) })
   mark((keep.read('needs') ?? 'page,reviews').split(','))
+  let asked = false
   $('matrix').addEventListener('change', (e) => {
-    // An amount is held when an appointment is booked, so payments need the calendar.
+    // Payment comes before the booking, so payments need the calendar.
+    if (e.target.id === 'need-payments') asked = e.target.checked
     if (e.target.id === 'need-payments' && e.target.checked) $('need-calendar').checked = true
-    if (e.target.id === 'need-calendar' && !e.target.checked) $('need-payments').checked = false
+    if (e.target.id === 'need-calendar' && !e.target.checked) asked = $('need-payments').checked = false
     count()
   })
   document.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => {
-    // Payments are in no package, so they stay as the reader left them wherever they are offered.
-    const pays = b.dataset.pack > 0 && $('need-payments').checked
-    mark(CHOICES.filter((f) => f.in[b.dataset.pack] === 2 || (pays && ['payments', 'calendar'].includes(f.key))).map((f) => f.key))
+    const pack = Number(b.dataset.pack)
+    // Payments that were ticked by hand stay wherever they are an add-on, together with the calendar they need.
+    const pays = asked && PAYMENTS.in[pack] === 1
+    mark(CHOICES.filter((f) => f.in[pack] === 2 || (pays && ['payments', 'calendar'].includes(f.key))).map((f) => f.key))
     count()
   }))
 
