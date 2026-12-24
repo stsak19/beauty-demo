@@ -741,13 +741,13 @@ void main(){
     const more = level > chosen.level
     const changed = pack !== chosen.pack
     chosen = { pack, level }
-    bottle.style.setProperty('--level', `${196 - level / 10 * 118}px`)
+    bottle.style.setProperty('--level', `${196 - level / 11 * 118}px`)
     slide()
     if (calm) return
     bottle.classList.add('stir')
     clearTimeout(resting)
     resting = setTimeout(() => bottle.classList.remove('stir'), 3200)
-    if (more) bottle.querySelector('.drip').animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${130 - level / 10 * 118}px)` }], { duration: 380, easing: 'ease-in' })
+    if (more) bottle.querySelector('.drip').animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${130 - level / 11 * 118}px)` }], { duration: 380, easing: 'ease-in' })
     if (changed) $('pick').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
   }
   addEventListener('pack', refill)

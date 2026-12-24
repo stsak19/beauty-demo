@@ -39,6 +39,7 @@
     { key: 'newsletter', name: 'Newsletter', note: 'Mailchimp σε προετοιμασία', in: [1, 1, 2] },
     { key: 'photos', name: 'Φωτογραφίες πριν και μετά', in: [1, 1, 2] },
     { key: 'roles', name: 'Ρόλοι προσωπικού', in: [0, 0, 2] },
+    { key: 'offers', name: 'Προσφορές', note: 'τις βάζετε εσείς στη σελίδα σας', in: [0, 0, 2] },
     { key: 'payments', name: 'Πληρωμές', note: 'δέσμευση ποσού με το ημερολόγιο, σε προετοιμασία', in: [0, 1, 1] },
   ]
   const CHOICES = FEATURES.filter((f) => f.key)
