@@ -1,0 +1,434 @@
+// Όλη η κίνηση της σελίδας. Με μειωμένη κίνηση στη συσκευή τα ίδια γίνονται χωρίς εφέ. Χωρίς αυτό το αρχείο μένουν κείμενα, εικόνες και πακέτα.
+{
+  const $ = (id) => document.getElementById(id)
+  const all = (query, from = document) => [...from.querySelectorAll(query)]
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const root = document.documentElement
+  root.classList.add('js')
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+
+  /* ---------- living ground: a slow liquid that follows the hand and rests when nobody moves ---------- */
+  const REST = 5000
+  const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
+  const FRAGMENT = `precision mediump float;
+uniform vec2 size,hand;uniform float t,press;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float flow(vec2 p){return noise(p)*.6+noise(p*2.1+3.)*.28+noise(p*4.3)*.12;}
+void main(){
+  vec2 uv=gl_FragCoord.xy/size.y,h=hand/size.y;
+  vec2 d=uv-h;float near=exp(-dot(d,d)*7.);
+  float ring=sin(length(d)*34.-press*15.)*exp(-length(d)*3.)*max(0.,1.-press*.7)*step(.001,press);
+  vec2 q=uv*1.5+d*near*1.1+ring*.12;
+  float a=flow(q+vec2(t*.09,-t*.06)),b=flow(q*1.3+a*2.4-t*.05);
+  float fold=smoothstep(.3,.75,b);
+  // Beige to near white, always light enough for the dark text above it.
+  vec3 c=mix(vec3(.845,.765,.675),vec3(.968,.937,.900),fold);
+  c+=vec3(.05)*smoothstep(.035,0.,abs(b-.52))+vec3(.03)*near;
+  gl_FragColor=vec4(min(c,1.),1.);
+}`
+  function pour(canvas) {
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
+    if (!gl) return
+    const program = gl.createProgram()
+    for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+      const shader = gl.createShader(kind)
+      gl.shaderSource(shader, text)
+      gl.compileShader(shader)
+      gl.attachShader(program, shader)
+    }
+    gl.linkProgram(program)
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return
+    gl.useProgram(program)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.bindAttribLocation(program, 0, 'p')
+    gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0)
+    const at = Object.fromEntries(['size', 'hand', 't', 'press'].map((n) => [n, gl.getUniformLocation(program, n)]))
+    const box = canvas.parentElement
+    let scale = .5
+    let hand = [0, 0]
+    let goal = [0, 0]
+    let time = 8
+    let pressed = 0
+    let until = 0
+    let last = 0
+    let seen = false
+    let running = false
+    let slow = 0
+    function draw() {
+      gl.uniform2f(at.size, canvas.width, canvas.height)
+      gl.uniform2f(at.hand, hand[0] * canvas.width, (1 - hand[1]) * canvas.height)
+      gl.uniform1f(at.t, time)
+      gl.uniform1f(at.press, pressed)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    function fit() {
+      canvas.width = Math.max(1, Math.round(box.clientWidth * scale))
+      canvas.height = Math.max(1, Math.round(box.clientHeight * scale))
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      draw()
+    }
+    function frame(now) {
+      const gap = Math.min(100, now - last)
+      last = now
+      // A device that cannot keep up gets less detail, and then a still picture.
+      slow = gap > 40 ? slow + 1 : Math.max(0, slow - 1)
+      if (slow > 25) {
+        slow = 0
+        if (scale < .2) return void (running = false, until = -1)
+        scale /= 2
+        fit()
+      }
+      const ease = clamp((until - now) / 1500)
+      time += gap / 1000 * ease
+      if (pressed) pressed = pressed > 1.4 ? 0 : pressed + gap / 1000
+      hand = hand.map((x, i) => x + (goal[i] - x) * .07)
+      draw()
+      running = seen && ease > 0
+      if (running) requestAnimationFrame(frame)
+    }
+    function wake() {
+      if (calm || until < 0 || !seen) return
+      until = performance.now() + REST
+      if (running) return
+      running = true
+      last = performance.now()
+      requestAnimationFrame(frame)
+    }
+    new ResizeObserver(fit).observe(box)
+    new IntersectionObserver(([x]) => { seen = x.isIntersecting; wake() }).observe(box)
+    box.addEventListener('pointermove', (e) => {
+      const r = box.getBoundingClientRect()
+      goal = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
+      wake()
+    })
+    box.addEventListener('pointerdown', () => { hand = [...goal]; pressed = .01; wake() })
+    addEventListener('scroll', wake, { passive: true })
+    canvas.classList.add('on')
+  }
+  all('.serum').forEach(pour)
+
+  /* ---------- hero: throw the paper away ---------- */
+  const stage = document.querySelector('.stage')
+  if (!calm) {
+    const scrawl = 'M4 30q8-22 14 0t14-4 16 3 12-8 18 9 22-6M4 74q10-18 18 0t20-3 14 2 22-6 16 6 30-2 14 0M4 118q6-16 14 0t20-6 12 6 26-4M4 162q12-20 20 0t16-4 24 4 18-6 28 4M4 206q10-14 18 0t26-4 18 4'
+    const sheets = [2, 1, 0].map((i) => {
+      const paper = document.createElement('div')
+      paper.className = 'paper'
+      paper.setAttribute('aria-hidden', 'true')
+      paper.style.setProperty('--i', i)
+      paper.innerHTML = `<b>Έντυπο νέου πελάτη</b><svg viewBox="0 0 280 260" fill="none"><path d="M0 40h280M0 84h280M0 128h280M0 172h280M0 216h280" stroke="#c9c7cf"/><path d="${scrawl}" stroke="#2b3a8c" stroke-width="2" stroke-linecap="round"/></svg>${i ? '' : '<span>Πιάστε το χαρτί και πετάξτε το</span>'}`
+      stage.append(paper)
+      return paper
+    })
+    let timer = 0
+    function toss(paper, x, y) {
+      sheets.splice(sheets.indexOf(paper), 1)
+      paper.style.pointerEvents = 'none'
+      const from = getComputedStyle(paper).translate
+      const move = paper.animate([
+        { translate: from === 'none' ? '0 0' : from, transform: 'none', opacity: 1 },
+        { translate: `${x}px ${y}px`, transform: `rotate(${x / 9}deg) rotateX(50deg)`, opacity: 1, offset: .85 },
+        { translate: `${x * 1.1}px ${y * 1.15}px`, transform: `rotate(${x / 8}deg) rotateX(60deg)`, opacity: 0 },
+      ], { duration: 900, easing: 'cubic-bezier(.3, .1, .6, 1)', fill: 'forwards' })
+      move.onfinish = () => paper.remove()
+    }
+    const next = (wait) => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const paper = sheets.at(-1)
+        if (!paper) return
+        toss(paper, sheets.length % 2 ? 900 : -700, -420)
+        next(420)
+      }, wait)
+    }
+    // Whoever does nothing sees the desk clear itself.
+    const clear = new IntersectionObserver(([x]) => {
+      if (!x.isIntersecting) return
+      clear.disconnect()
+      next(2800)
+    }, { threshold: .4 })
+    clear.observe(stage)
+    all('.paper').forEach((paper) => paper.addEventListener('pointerdown', (e) => {
+      if (paper !== sheets.at(-1)) return
+      clearTimeout(timer)
+      paper.setPointerCapture(e.pointerId)
+      const start = [e.clientX, e.clientY]
+      let track = [[e.clientX, e.clientY, e.timeStamp]]
+      const move = (m) => {
+        track = [...track.slice(-5), [m.clientX, m.clientY, m.timeStamp]]
+        paper.style.translate = `${m.clientX - start[0]}px ${m.clientY - start[1]}px`
+      }
+      const end = () => {
+        paper.removeEventListener('pointermove', move)
+        const [a, b] = [track[0], track.at(-1)]
+        const time = Math.max(16, b[2] - a[2])
+        const [dx, dy] = [b[0] - start[0], b[1] - start[1]]
+        let [vx, vy] = [(b[0] - a[0]) / time, (b[1] - a[1]) / time]
+        const speed = Math.hypot(vx, vy)
+        if (speed < .25 && Math.hypot(dx, dy) < 40) [vx, vy] = [1, -.5]
+        else if (speed < .25) [vx, vy] = [dx, dy]
+        const size = Math.hypot(vx, vy) || 1
+        toss(paper, dx + vx / size * 900, dy + vy / size * 900)
+        next(2600)
+      }
+      paper.addEventListener('pointermove', move)
+      paper.addEventListener('pointerup', end, { once: true })
+      paper.addEventListener('pointercancel', end, { once: true })
+    }))
+    document.querySelector('.top').addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return
+      stage.style.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3))
+      stage.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3))
+    })
+  }
+
+  /* ---------- headings rise word by word, once ---------- */
+  if (!calm) {
+    const rise = new IntersectionObserver((entries) => entries.forEach((x) => {
+      if (!x.isIntersecting) return
+      rise.unobserve(x.target)
+      all('.word > span', x.target).forEach((word, i) => word.animate(
+        [{ translate: '0 110%', rotate: '6deg' }, { translate: '0 0', rotate: '0deg' }],
+        { duration: 700, delay: i * 45, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' },
+      ))
+    }))
+    all('h1, h2').forEach((heading) => {
+      heading.innerHTML = heading.textContent.split(' ').map((w) => `<span class="word"><span>${w}</span></span>`).join(' ')
+      rise.observe(heading)
+    })
+  }
+
+  /* ---------- signature ---------- */
+  const pad = $('pad')
+  const pen = pad.getContext('2d')
+  const HINT = [[.12, .6], [.2, .25], [.17, .72], [.27, .42], [.33, .64], [.4, .3], [.38, .7], [.48, .48], [.55, .64], [.62, .4], [.68, .62], [.78, .46], [.9, .56]]
+  let strokes = []
+  let own = false
+  let hinting = 0
+  function ink() {
+    const [w, h] = [pad.clientWidth, pad.clientHeight]
+    if (!w) return
+    const sharp = Math.min(3, devicePixelRatio || 1)
+    pad.width = w * sharp
+    pad.height = h * sharp
+    pen.scale(sharp, sharp)
+    pen.lineWidth = Math.max(1.6, w / 110)
+    pen.lineCap = pen.lineJoin = 'round'
+    pen.strokeStyle = '#1c1215'
+    for (const line of strokes) {
+      pen.beginPath()
+      line.forEach(([x, y], i) => {
+        const before = line[i - 1]
+        if (!before) pen.moveTo(x * w, y * h)
+        else pen.quadraticCurveTo(before[0] * w, before[1] * h, (before[0] + x) / 2 * w, (before[1] + y) / 2 * h)
+      })
+      pen.lineTo(line.at(-1)[0] * w, line.at(-1)[1] * h)
+      pen.stroke()
+    }
+    pad.classList.toggle('inked', strokes.length > 0)
+    $('wipe').hidden = !strokes.length
+    $('slip').hidden = !own
+    if (own) $('signed').src = pad.toDataURL()
+  }
+  function hint() {
+    if (own || strokes.length || hinting) return
+    if (calm) return void (strokes = [HINT], ink())
+    const began = performance.now()
+    const step = (now) => {
+      const reach = clamp((now - began) / 1200) * (HINT.length - 1)
+      const i = Math.floor(reach)
+      const [a, b] = [HINT[i], HINT[i + 1] ?? HINT[i]]
+      strokes = [[...HINT.slice(0, i + 1), a.map((v, k) => v + (b[k] - v) * (reach - i))]]
+      ink()
+      hinting = reach < HINT.length - 1 ? requestAnimationFrame(step) : 0
+    }
+    hinting = requestAnimationFrame(step)
+  }
+  const spot = (e) => {
+    const r = pad.getBoundingClientRect()
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
+  }
+  pad.addEventListener('pointerdown', (e) => {
+    cancelAnimationFrame(hinting)
+    hinting = 0
+    if (!own) strokes = []
+    own = true
+    pad.setPointerCapture(e.pointerId)
+    strokes.push([spot(e)])
+    ink()
+  })
+  pad.addEventListener('pointermove', (e) => {
+    if (!pad.hasPointerCapture(e.pointerId)) return
+    strokes.at(-1).push(spot(e))
+    ink()
+  })
+  $('wipe').addEventListener('click', () => {
+    cancelAnimationFrame(hinting)
+    hinting = 0
+    strokes = []
+    own = false
+    ink()
+  })
+  new ResizeObserver(ink).observe(pad)
+
+  /* ---------- what the scroll moves ---------- */
+  const story = $('form')
+  const beats = all('.beats li')
+  const cards = all('.reel .card')
+  let beat = -1
+  function tell(i) {
+    if (i === beat) return
+    beat = i
+    beats.forEach((x, k) => { x.classList.toggle('now', k === i); x.firstElementChild.setAttribute('aria-expanded', String(k === i)) })
+    cards.forEach((x, k) => { x.classList.toggle('now', k === i); x.classList.toggle('past', k < i) })
+    document.querySelector('.qr').classList.toggle('gone', i > 0)
+    if (i === 3) setTimeout(() => beat === 3 && hint(), 600)
+  }
+  beats.forEach((x, i) => x.firstElementChild.addEventListener('click', () => {
+    const top = story.getBoundingClientRect().top + scrollY
+    scrollTo({ top: top + (story.offsetHeight - innerHeight) * (i + .5) / beats.length })
+  }))
+  const page = document.querySelector('.window')
+  const steps = document.querySelector('.start ol')
+  let due = false
+  function scrub() {
+    due = false
+    const s = story.getBoundingClientRect()
+    tell(clamp(Math.floor(-s.top / (s.height - innerHeight) * beats.length), 0, beats.length - 1))
+    if (calm) return
+    const w = page.getBoundingClientRect()
+    if (w.top < innerHeight && w.bottom > 0) {
+      const through = clamp((innerHeight * .75 - w.top) / (innerHeight * .55 + w.height * .6))
+      const picture = page.firstElementChild
+      picture.style.transform = `translateY(${-through * Math.max(0, picture.offsetHeight - w.height)}px)`
+    }
+    const o = steps.getBoundingClientRect()
+    const p = clamp((innerHeight * .85 - o.top) / Math.max(innerHeight * .4, o.height))
+    steps.style.setProperty('--p', p)
+    ;[...steps.children].forEach((x, i) => x.classList.toggle('on', p > i / steps.children.length + .02))
+  }
+  const ask = () => { if (!due) due = true, requestAnimationFrame(scrub) }
+  addEventListener('scroll', ask, { passive: true })
+  addEventListener('resize', ask)
+  scrub()
+
+  /* ---------- the review button ---------- */
+  const praise = $('praise')
+  new IntersectionObserver(([x]) => praise.parentElement.classList.toggle('seen', x.isIntersecting), { threshold: .4 }).observe(praise.parentElement)
+  praise.addEventListener('click', () => {
+    $('praised').textContent = 'Στον πελάτη σας ανοίγει εδώ η σελίδα σας στην Google.'
+    if (calm) return
+    for (let i = 0; i < 22; i++) {
+      const petal = document.createElement('i')
+      petal.className = 'petal'
+      petal.style.cssText = `left:${15 + Math.random() * 65}%;top:47%;opacity:0;${i % 3 ? '' : 'background:var(--line)'}`
+      praise.parentElement.append(petal)
+      const x = (Math.random() - .5) * 420
+      const y = -120 - Math.random() * 230
+      petal.animate([
+        { translate: '0 0', rotate: '0deg', opacity: 1 },
+        { translate: `${x * .7}px ${y}px`, rotate: `${x}deg`, opacity: 1, offset: .45, easing: 'ease-in' },
+        { translate: `${x}px ${y + 330}px`, rotate: `${x * 2.2}deg`, opacity: 0 },
+      ], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.1, .7, .3, 1)' }).onfinish = () => petal.remove()
+    }
+  })
+
+  /* ---------- calendar: five hours, two people, half-hour steps ---------- */
+  const STAFF = ['Ρένα', 'Θάνος']
+  const SLOTS = 10
+  const visits = [
+    { who: 'Ειρήνη', what: 'Ενυδάτωση', c: 0, s: 0, l: 2 },
+    { who: 'Μάρθα', what: 'Βαθύς καθαρισμός', c: 0, s: 5, l: 3 },
+    { who: 'Δανάη', what: 'Anti-ageing', c: 1, s: 2, l: 3 },
+  ]
+  const hour = (s) => `${10 + Math.floor(s / 2)}:${s % 2 ? '30' : '00'}`
+  const cal = $('cal')
+  cal.innerHTML = `${STAFF.map((x) => `<b>${x}</b>`).join('')}<div class="hours">${[10, 11, 12, 13, 14].map((x) => `<span>${x}:00</span>`).join('')}</div><div class="day"></div>`
+  const day = cal.querySelector('.day')
+  const free = (visit, c, s) => c >= 0 && c < 2 && s >= 0 && s + visit.l <= SLOTS && visits.every((x) => x === visit || x.c !== c || s >= x.s + x.l || x.s >= s + visit.l)
+  visits.forEach((visit, i) => {
+    const slot = document.createElement('button')
+    slot.type = 'button'
+    slot.className = i === 1 ? 'slot light' : 'slot'
+    day.append(slot)
+    const place = () => {
+      slot.style.cssText = `--c:${visit.c};--s:${visit.s};--l:${visit.l}`
+      slot.innerHTML = `<b>${hour(visit.s)} ${visit.who}</b>${visit.what}`
+      slot.setAttribute('aria-label', `${visit.who}, ${visit.what}, ${hour(visit.s)}, ${STAFF[visit.c]}. Μετακίνηση με τα βέλη.`)
+    }
+    function put(c, s) {
+      if (c === visit.c && s === visit.s) return place()
+      if (free(visit, c, s)) {
+        Object.assign(visit, { c, s })
+        $('moved').textContent = `${visit.who}: ${hour(s)}, ${STAFF[c]}.`
+      } else {
+        $('moved').textContent = 'Εκεί δεν χωρά, οπότε το ραντεβού έμεινε στη θέση του.'
+        if (!calm) slot.animate({ transform: ['none', 'translateX(-7px)', 'translateX(7px)', 'translateX(-4px)', 'none'] }, { duration: 320, delay: 200 })
+      }
+      place()
+    }
+    slot.addEventListener('keydown', (e) => {
+      const go = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]
+      if (!go) return
+      e.preventDefault()
+      put(visit.c + go[0], visit.s + go[1])
+    })
+    slot.addEventListener('pointerdown', (e) => {
+      if (e.button) return
+      slot.setPointerCapture(e.pointerId)
+      const [x, y] = [e.clientX, e.clientY]
+      const [left, top] = [slot.offsetLeft, slot.offsetTop]
+      const box = day.getBoundingClientRect()
+      const move = (m) => {
+        slot.classList.add('held')
+        slot.style.left = `${clamp(left + m.clientX - x, 0, box.width / 2)}px`
+        slot.style.top = `${clamp(top + m.clientY - y, 0, box.height - slot.offsetHeight)}px`
+      }
+      const stop = (m) => {
+        slot.removeEventListener('pointermove', move)
+        slot.removeEventListener('pointerup', stop)
+        slot.removeEventListener('pointercancel', stop)
+        slot.classList.remove('held')
+        if (m.type === 'pointercancel' || !slot.style.left) return place()
+        put(Math.round(slot.offsetLeft / (box.width / 2)), Math.round(slot.offsetTop / (box.height / SLOTS)))
+      }
+      slot.addEventListener('pointermove', move)
+      slot.addEventListener('pointerup', stop)
+      slot.addEventListener('pointercancel', stop)
+    })
+    place()
+  })
+
+  /* ---------- packages ---------- */
+  const bottle = document.querySelector('.bottle')
+  const glide = document.querySelector('.glide')
+  let chosen = { pack: 1, level: 5 }
+  let resting = 0
+  function slide() {
+    const head = document.querySelector(`[data-pack="${chosen.pack}"]`).parentElement
+    const table = $('matrix')
+    glide.style.width = `${head.offsetWidth}px`
+    glide.style.height = `${table.offsetHeight}px`
+    glide.style.translate = `${head.offsetLeft}px 0`
+    glide.style.setProperty('--head', `${head.offsetHeight}px`)
+  }
+  function refill(e) {
+    const { pack, level } = e.detail
+    const more = level > chosen.level
+    const changed = pack !== chosen.pack
+    chosen = { pack, level }
+    bottle.style.setProperty('--level', `${196 - level / 9 * 118}px`)
+    slide()
+    if (calm) return
+    bottle.classList.add('stir')
+    clearTimeout(resting)
+    resting = setTimeout(() => bottle.classList.remove('stir'), 3200)
+    if (more) bottle.querySelector('.drip').animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${130 - level / 9 * 118}px)` }], { duration: 380, easing: 'ease-in' })
+    if (changed) $('pick').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+  }
+  addEventListener('pack', refill)
+  new ResizeObserver(slide).observe($('matrix'))
+}

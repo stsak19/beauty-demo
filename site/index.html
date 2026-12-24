@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Σάιτ εταιρίας, πακέτα ινστιτούτων</title>
+<meta name="claude:search" content="Εταιρικό σάιτ για εφαρμογή ινστιτούτων αισθητικής. Ο επισκέπτης πετά τα χάρτινα έντυπα, υπογράφει στην οθόνη και μετακινεί ραντεβού, σε μπεζ και λευκό. Σημειώνει τι χρειάζεται και βλέπει ποιο από τα τρία πακέτα του ταιριάζει. Company website, landing page, pricing packages.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ψηφιακή φόρμα νέου πελάτη με υπογραφή, σελίδα και οργάνωση πελατών για ινστιτούτα αισθητικής, στα δικά σας χρώματα.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="fonts/geologica-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Στο περιεχόμενο</a>
+<p class="draft" id="draft" hidden>Προσχέδιο. Λείπουν ακόμη όνομα, στοιχεία επικοινωνίας και τιμές.</p>
+
+<div class="top">
+  <canvas class="serum" aria-hidden="true"></canvas>
+  <header>
+    <a class="name" href="#main" data-name>Όνομα εταιρίας</a>
+    <nav aria-label="Κύριο μενού">
+      <a href="#form">Τι κάνει</a>
+      <a href="#packages">Πακέτα</a>
+      <a href="#start">Πώς ξεκινάμε</a>
+      <a href="#questions">Ερωτήσεις</a>
+    </nav>
+    <a class="btn small" href="#contact">Ζητήστε προσφορά</a>
+  </header>
+
+  <section class="hero" id="main">
+    <div class="say">
+      <h1>Η καρτέλα κάθε πελάτη σας, χωρίς χαρτί</h1>
+      <p>Ψηφιακή φόρμα με υπογραφή, σελίδα για το ινστιτούτο σας και οργάνωση πελατών. Το στήνουμε εμείς, με το λογότυπο και τα χρώματά σας.</p>
+      <p class="acts"><a class="btn" href="#packages">Βρείτε το πακέτο σας</a> <a class="plain" href="https://stsak19.github.io/beauty-demo/">Ανοίξτε την επίδειξη</a></p>
+    </div>
+    <div class="stage">
+      <img class="desk" src="img/today.webp" width="1600" height="1067" alt="Η οθόνη «Σήμερα» με τα ραντεβού και τους αριθμούς της ημέρας">
+      <img class="phone" src="img/home.webp" width="600" height="1231" alt="Η σελίδα του ινστιτούτου στο κινητό, με κουμπί «Είμαι νέος πελάτης»">
+    </div>
+  </section>
+</div>
+
+<main>
+  <section class="story" id="form">
+    <div class="pin">
+      <div class="say">
+        <h2>Ο πελάτης συμπληρώνει και υπογράφει από το κινητό του</h2>
+        <ol class="beats">
+          <li class="now"><button type="button">Σκανάρει</button><div><p>Ανοίγει τη φόρμα από το QR στην υποδοχή ή από σύνδεσμο που του στέλνετε, στα ελληνικά ή στα αγγλικά. Σκανάρετε ή πατήστε το QR για να ανοίξει η επίδειξη.</p></div></li>
+          <li><button type="button">Απαντά</button><div><p>Βλέπει λίγες ερωτήσεις κάθε φορά. Τις ορίζουμε μαζί, ανάλογα με τις θεραπείες που κάνετε.</p></div></li>
+          <li><button type="button">Αποφασίζει</button><div><p>Ιατρικό ιστορικό, newsletter και φωτογραφίες ζητούνται χωριστά, και καμία απάντηση δεν είναι προεπιλεγμένη.</p></div></li>
+          <li><button type="button">Υπογράφει</button><div><p>Δοκιμάστε το: υπογράψτε στην οθόνη του κινητού. Κάθε φόρμα κρατά την υπογραφή και το ακριβές κείμενο που διάβασε ο πελάτης.</p></div></li>
+        </ol>
+      </div>
+      <div class="reel">
+        <a class="qr" href="https://stsak19.github.io/beauty-demo/#/home/studio"><img src="img/qr.svg" width="37" height="37" alt="QR που ανοίγει την επίδειξη"><span>Νέος πελάτης;</span></a>
+        <div class="phone">
+          <img class="card now" src="img/home.webp" width="600" height="1231" alt="Η σελίδα του ινστιτούτου στο κινητό">
+          <img class="card" src="img/health.webp" width="600" height="1231" alt="Κάρτα της φόρμας με ερωτήσεις υγείας και κουμπί «Τίποτα από αυτά»">
+          <img class="card" src="img/consent.webp" width="600" height="1231" alt="Κάρτα συγκατάθεσης για το ιατρικό ιστορικό">
+          <div class="card"><img src="img/blank.webp" width="600" height="1231" alt="Η τελευταία κάρτα της φόρμας, με χώρο για υπογραφή"><canvas id="pad" role="img" aria-label="Χώρος για δοκιμαστική υπογραφή"></canvas><button type="button" id="wipe" hidden>Καθαρισμός</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part page" id="page">
+    <div class="window"><img src="img/long.webp" width="1200" height="4951" loading="lazy" alt="Η σελίδα του ινστιτούτου: αρχική, συστατικά, πρόσωπο που αγγίζεται, θεραπείες, χώρος και επικοινωνία"></div>
+    <div class="say">
+      <h2>Μια σελίδα που φέρνει τον επισκέπτη στη φόρμα</h2>
+      <p>Θεραπείες, ομάδα, ώρες και επικοινωνία σε μία σελίδα με κίνηση. Ο επισκέπτης αγγίζει στο πρόσωπο ό,τι τον απασχολεί, βλέπει θεραπείες, και οι επιλογές του περνούν έτοιμες στη φόρμα.</p>
+      <p>Κείμενα, τιμές και φωτογραφίες τα αλλάζετε μόνοι σας, όποτε θέλετε.</p>
+    </div>
+  </section>
+
+  <section class="part reviews" id="reviews">
+    <div class="say">
+      <h2>Μετά τη θεραπεία, ένα κουμπί για αξιολόγηση και follow</h2>
+      <p>Δείχνετε στον πελάτη τη σελίδα ευχαριστίας. Από εκεί γράφει αξιολόγηση στην Google και βρίσκει το Instagram, το Facebook και το TikTok σας.</p>
+      <p>Η πρόσκληση είναι ίδια για όλους και χωρίς αντάλλαγμα, όπως ζητά η Google.</p>
+    </div>
+    <div class="peek"><div class="phone"><img src="img/thanks.webp" width="600" height="1231" loading="lazy" alt="Σελίδα ευχαριστίας με κουμπί για αξιολόγηση στην Google και συνδέσμους social"><button type="button" id="praise" aria-label="Δοκιμάστε το κουμπί της αξιολόγησης"></button><p id="praised" role="status"></p></div></div>
+  </section>
+
+  <section class="office" id="office">
+    <h2>Όλα τα υπόλοιπα, σε ένα μέρος</h2>
+    <div class="screens">
+      <figure><div class="lay"><img class="desk" src="img/card.webp" width="1600" height="1067" loading="lazy" alt="Καρτέλα πελάτη με όσα πρέπει να θυμάστε, σχόλια και στοιχεία"><div class="slip" id="slip" hidden><img id="signed" alt="Η δοκιμαστική υπογραφή σας"><span>Η υπογραφή σας. Μένει μόνο στην οθόνη σας.</span></div></div><figcaption><b>Καρτέλα πελάτη.</b> Ιστορικό, θεραπείες, σχόλια και συγκαταθέσεις μαζί. Οι αλλεργίες και όσα πρέπει να θυμάστε είναι πάνω πάνω.</figcaption></figure>
+      <figure><div class="cal" id="cal" role="group" aria-label="Δοκιμαστικό ημερολόγιο"></div><figcaption><b>Ημερολόγιο.</b> <span id="moved" aria-live="polite">Πιάστε ένα ραντεβού και μετακινήστε το. Στο ίδιο άτομο δεν μπαίνουν δύο μαζί.</span></figcaption></figure>
+    </div>
+    <ul>
+      <li><b>Φωτογραφίες πριν και μετά.</b> Ανεβαίνουν μόνο με συγκατάθεση του πελάτη, και φαίνεται αν επιτρέπεται η δημοσίευση.</li>
+      <li><b>Newsletter.</b> Η λίστα όσων δέχτηκαν, έτοιμη για αντιγραφή. Η αυτόματη σύνδεση με το Mailchimp ετοιμάζεται.</li>
+      <li><b>Ρόλοι προσωπικού.</b> Η υποδοχή δεν βλέπει ιατρικά. Ο αισθητικός βλέπει μόνο τους δικούς του πελάτες. Χωρίς ρόλους, συνδέεται μόνο ο ιδιοκτήτης.</li>
+    </ul>
+  </section>
+
+  <section class="packs" id="packages">
+    <div class="intro">
+      <h2>Σημειώστε τι χρειάζεστε</h2>
+      <p>Θα δείτε ποιο πακέτο σας ταιριάζει. Μπορείτε να ξεκινήσετε από το μικρό και να ανεβείτε αργότερα, κρατώντας πελάτες και ρυθμίσεις.</p>
+    </div>
+    <div class="grid">
+    <i class="glide" aria-hidden="true"></i>
+    <table id="matrix">
+      <thead><tr><th scope="col">Δυνατότητες</th><th scope="col"><button type="button" data-pack="0">Φόρμα</button></th><th scope="col"><button type="button" data-pack="1">Φόρμα + Σελίδα</button></th><th scope="col"><button type="button" data-pack="2">Πλήρες</button></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="key" aria-hidden="true">+ διαθέσιμο ως πρόσθετο, – δεν προσφέρεται</p>
+    </div>
+    <div class="result" aria-live="polite">
+      <svg class="bottle" viewBox="0 0 120 200" aria-hidden="true">
+        <clipPath id="glass"><path d="M46 62h28v10c18 4 28 14 28 32v76q0 14-14 14H32q-14 0-14-14v-76c0-18 10-28 28-32z"/></clipPath>
+        <path class="bulb" d="M50 34V16q0-12 10-12t10 12v18z"/><path class="cap" d="M42 34h36v26H42z"/>
+        <g clip-path="url(#glass)"><path class="shell" d="M0 60h120v140H0z"/><g class="fill"><path class="wave back" d="M-120 8q30-14 60 0t60 0 60 0 60 0 60 0 60 0V160H-120z"/><path class="wave" d="M-120 10q30 12 60 0t60 0 60 0 60 0 60 0 60 0V160H-120z"/></g><path class="shine" d="M28 108q0-14 8-20v88q-8-2-8-10z"/></g>
+        <circle class="drip" cx="60" cy="66" r="5"/>
+      </svg>
+      <div><small>Σας ταιριάζει</small><strong id="pick"></strong><p id="extra"></p><p id="why"></p></div>
+      <div><p id="price"></p><a class="btn" href="#contact">Ζητήστε προσφορά</a></div>
+    </div>
+  </section>
+
+  <section class="start" id="start">
+    <h2>Το στήσιμο το κάνουμε εμείς</h2>
+    <ol>
+      <li><b>Συνάντηση</b>Σας δείχνουμε την εφαρμογή με το όνομα και τα χρώματά σας, και δοκιμάζετε τη φόρμα στο κινητό σας.</li>
+      <li><b>Στήσιμο</b>Μας δίνετε λογότυπο, θεραπείες και το έντυπο που χρησιμοποιείτε σήμερα. Περνάμε τις ερωτήσεις του.</li>
+      <li><b>Έλεγχος</b>Διαβάζετε ερωτήσεις και κείμενα πριν τα δει πελάτης, και αλλάζουμε ό,τι χρειάζεται.</li>
+      <li><b>QR στην υποδοχή</b>Ο επόμενος νέος πελάτης συμπληρώνει τη φόρμα από το κινητό του.</li>
+    </ol>
+  </section>
+
+  <section class="faq" id="questions">
+    <h2>Όσα ρωτούν οι ιδιοκτήτες</h2>
+    <div>
+      <details open><summary>Είναι ήδη σε λειτουργία;</summary><p>Σήμερα υπάρχει πλήρης επίδειξη με φανταστικά στοιχεία, που μπορείτε να ανοίξετε και να δοκιμάσετε. Πριν μπουν πραγματικοί πελάτες ολοκληρώνονται η βάση δεδομένων και ο νομικός έλεγχος των κειμένων.</p></details>
+      <details><summary>Τι γίνεται με τα προσωπικά δεδομένα;</summary><p>Κάθε ινστιτούτο έχει χωριστά δεδομένα. Ο πελάτης μπορεί να αλλάξει τις συγκαταθέσεις του ή να ζητήσει διαγραφή από δικό του σύνδεσμο. Το άνοιγμα κάθε καρτέλας καταγράφεται, και στο κέντρο ελέγχου μας φαίνεται μόνο το πλήθος των πελατών σας, όχι τα στοιχεία τους.</p></details>
+      <details><summary>Χρειάζομαι ειδική συσκευή;</summary><p>Όχι. Ανοίγει στον browser, σε κινητό, tablet ή υπολογιστή. Οι πελάτες δεν κατεβάζουν εφαρμογή.</p></details>
+      <details><summary>Έχω ήδη ιστοσελίδα. Τι παίρνω;</summary><p>Το πακέτο «Φόρμα» αρκεί. Βάζετε τον σύνδεσμο της φόρμας στην ιστοσελίδα σας και το QR στην υποδοχή.</p></details>
+      <details><summary>Στέλνει υπενθυμίσεις για ραντεβού;</summary><p>Όχι ακόμη. Το ημερολόγιο οργανώνει τα ραντεβού σας, αλλά δεν στέλνει μηνύματα στους πελάτες.</p></details>
+      <details><summary>Πόσο κοστίζει;</summary><p>Εξαρτάται από το πακέτο και τα πρόσθετα. Σημειώστε <a href="#packages">τι χρειάζεστε</a> και ζητήστε προσφορά.</p></details>
+    </div>
+  </section>
+</main>
+
+<div class="end">
+  <canvas class="serum" aria-hidden="true"></canvas>
+  <section class="contact" id="contact">
+    <div>
+      <h2>Ζητήστε προσφορά</h2>
+      <p>Το μήνυμα γράφτηκε από όσα σημειώσατε στα πακέτα. Συμπληρώστε τα στοιχεία σας και στείλτε το.</p>
+      <p id="reach"></p>
+    </div>
+    <form id="ask">
+      <label for="message">Το μήνυμά σας</label>
+      <textarea id="message" rows="9"></textarea>
+      <p class="acts"><button class="btn" type="submit" id="send">Αντιγραφή μηνύματος</button> <button class="plain" type="button" id="reset" hidden>Ξαναγράψτε το από τα πακέτα</button></p>
+      <p id="sent" role="status"></p>
+    </form>
+  </section>
+  <footer><span data-name>Όνομα εταιρίας</span><a href="https://stsak19.github.io/beauty-demo/">Επίδειξη</a><a href="#packages">Πακέτα</a><a href="#main">Στην αρχή</a></footer>
+</div>
+<script src="config.js"></script>
+<script src="site.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>
