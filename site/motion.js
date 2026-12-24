@@ -285,7 +285,7 @@ void main(){
     beats.forEach((x, k) => { x.classList.toggle('now', k === i); x.firstElementChild.setAttribute('aria-expanded', String(k === i)) })
     cards.forEach((x, k) => { x.classList.toggle('now', k === i); x.classList.toggle('past', k < i) })
     document.querySelector('.qr').classList.toggle('gone', i > 0)
-    if (i === 3) setTimeout(() => beat === 3 && hint(), 600)
+    if (i === 2) setTimeout(() => beat === 2 && hint(), 600)
   }
   beats.forEach((x, i) => x.firstElementChild.addEventListener('click', () => {
     const top = story.getBoundingClientRect().top + scrollY
