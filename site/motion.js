@@ -888,23 +888,44 @@ void main(){
   }
 
   /* ---------- packages ---------- */
-  const bottle = document.querySelector('.bottle')
-  let chosen = { pack: 1, level: 5 }
+  // One bottle, a third fuller with each package. A phone has it in the bar at the bottom, where it is always in sight.
+  const bottles = all('.bottle')
+  const FULLNESS = [154, 114, 76, 76]
+  let chosen = 1
+  let level = 200
   let resting = 0
-  function refill(e) {
-    const { pack, level } = e.detail
-    const more = level > chosen.level
-    const changed = pack !== chosen.pack
-    chosen = { pack, level }
-    bottle.style.setProperty('--level', `${196 - level / 12 * 118}px`)
-    if (calm) return
-    bottle.classList.add('stir')
+  function fill(pack) {
+    const more = FULLNESS[pack] < level
+    level = FULLNESS[pack]
+    for (const bottle of bottles) {
+      bottle.style.setProperty('--level', `${level}px`)
+      if (calm) continue
+      bottle.classList.add('stir')
+      if (!more) continue
+      bottle.querySelector('.bulb').animate({ transform: ['none', 'scale(.72, .9)', 'none'] }, { duration: 420 })
+      for (let i = 0; i < 3; i++) bottle.querySelector('.drip').animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${level - 62}px)` }], { duration: 340, delay: 120 + i * 230, easing: 'ease-in' })
+    }
     clearTimeout(resting)
-    resting = setTimeout(() => bottle.classList.remove('stir'), 3200)
-    if (more) bottle.querySelector('.drip').animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${130 - level / 12 * 118}px)` }], { duration: 380, easing: 'ease-in' })
-    if (changed) $('pick').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+    resting = setTimeout(() => bottles.forEach((bottle) => bottle.classList.remove('stir')), 3200)
   }
-  addEventListener('pack', refill)
+  let poured = false
+  addEventListener('pack', (e) => {
+    const changed = e.detail.pack !== chosen
+    chosen = e.detail.pack
+    if (poured) fill(chosen)
+    if (changed && !calm) $('pick').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+  })
+  // It is empty until the reader arrives, and a mouse over a package shows how far that one fills it.
+  new IntersectionObserver(([seen], watch) => {
+    if (!seen.isIntersecting) return
+    watch.disconnect()
+    poured = true
+    setTimeout(() => fill(chosen), calm ? 0 : 700)
+  }, { threshold: .15 }).observe(document.querySelector('.steps'))
+  all('.step').forEach((step, pack) => {
+    step.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') fill(pack) })
+    step.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') fill(chosen) })
+  })
   // The packages rise one after the other, each a step above the last.
   if (!calm) {
     const steps = all('.step')

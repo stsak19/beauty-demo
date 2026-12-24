@@ -55,7 +55,7 @@
     $('extra').textContent = [extras.length && `Με πρόσθετα: ${extras.join(', ')}.`, note].filter(Boolean).join(' ')
     $('why').textContent = ['newsletter', 'photos'].every((key) => ticked.includes(key)) && pack < FULL ? 'Το «Πλήρες» τα έχει ήδη, μαζί με προσφορές και ρόλους προσωπικού.' : ''
     $('price').textContent = price ? `${price}${extras.length ? ', συν τα πρόσθετα' : ''}` : 'Τιμή με προσφορά'
-    dispatchEvent(new CustomEvent('pack', { detail: { pack, level: [4, 6, 11, 12][pack] + extras.length } }))
+    dispatchEvent(new CustomEvent('pack', { detail: { pack } }))
     keep.write('pack', pack)
     keep.write('extras', ticked.join())
     if (!edited) $('message').value = letter(extras)
