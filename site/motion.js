@@ -366,13 +366,20 @@ void main(){
   const beats = all('.beats li')
   const cards = all('.reel .card')
   let beat = -1
+  let rolling = 0
   function tell(i) {
     if (i === beat) return
     beat = i
     beats.forEach((x, k) => { x.classList.toggle('now', k === i); x.firstElementChild.setAttribute('aria-expanded', String(k === i)) })
-    cards.forEach((x, k) => { x.classList.toggle('now', k === i); x.classList.toggle('past', k < i) })
+    cards.forEach((x, k) => { x.inert = k !== i })
+    const phone = cards[0].parentElement
+    phone.style.setProperty('--at', i)
+    phone.classList.add('rolls')
+    phone.classList.toggle('first', i === 0)
+    clearTimeout(rolling)
+    rolling = setTimeout(() => phone.classList.remove('rolls'), 1000)
     document.querySelector('.qr').classList.toggle('gone', i > 0)
-    if (i === 3) setTimeout(() => beat === 3 && hint(), 600)
+    if (i === 3) setTimeout(() => beat === 3 && hint(), 1000)
   }
   beats.forEach((x, i) => x.firstElementChild.addEventListener('click', () => {
     const top = story.getBoundingClientRect().top + scrollY
