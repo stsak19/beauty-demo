@@ -51,9 +51,19 @@ nav a:hover { text-decoration: underline; }
 
 /* what it does */
 .part { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 110px); align-items: center; padding: clamp(56px, 8vw, 120px) var(--gut); }
-.page { grid-template-columns: 7fr 5fr; padding-left: 0; background: var(--tint); }
-.window { box-shadow: 0 18px 50px rgb(60 40 20 / .2); aspect-ratio: 3 / 2.1; overflow: clip; border-radius: 0 10px 10px 0; background: #fff; }
-.window img { width: 100%; will-change: transform; }
+.page { grid-template-columns: 7fr 5fr; overflow: clip; background: var(--tint); }
+/* Three glimpses of the page, never the whole of it. */
+.deck { position: relative; aspect-ratio: 1200 / 760; }
+.deck img { position: absolute; left: 0; bottom: 0; width: 92%; border-radius: 10px; box-shadow: 0 14px 40px rgb(60 40 20 / .2); transform-origin: 20% 100%; cursor: pointer; transition: translate .7s cubic-bezier(.2, .8, .2, 1), rotate .7s cubic-bezier(.2, .8, .2, 1), scale .7s cubic-bezier(.2, .8, .2, 1); }
+.deck .front { z-index: 3; }
+.deck img:not(.front) { z-index: 1; translate: 10% -13%; rotate: 5deg; scale: .92; }
+.deck img.second { z-index: 2; translate: 5% -7%; rotate: 2.5deg; scale: .96; }
+.deck img.leaving { animation: under .7s cubic-bezier(.4, 0, .2, 1); }
+@keyframes under { 45% { translate: -38% 4%; rotate: -9deg; scale: 1; z-index: 3; } 46% { z-index: 1; } }
+.tabs { display: flex; gap: 8px; margin-top: 24px; }
+.tabs button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--dye); border-radius: 22px; background: none; color: var(--ink); font: 400 16px/1.2 Geologica, sans-serif; cursor: pointer; }
+.tabs [aria-pressed=true] { background: var(--dye); color: #fff; }
+html:not(.js) .tabs { display: none; }
 .reviews { padding-block: 0; }
 .reviews .say { padding-block: 56px; }
 .peek { height: clamp(440px, 40vw, 560px); overflow: clip; padding-top: 56px; }
@@ -216,9 +226,6 @@ details[open]::details-content { height: auto; }
   .stage .desk { width: 760px; left: 24%; }
   .stage .phone { width: 210px; bottom: auto; top: 24px; }
   .part, .faq, .contact, .packs { grid-template-columns: minmax(0, 1fr); }
-  .page { padding-top: 0; }
-  .window { border-radius: 0; }
-  .page .say { padding-left: var(--gut); }
   .reviews { gap: 0; }
   .reviews .say { padding-bottom: 0; }
   .peek { height: 440px; padding-top: 32px; }
@@ -277,5 +284,4 @@ details[open]::details-content { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after, details::details-content { animation: none !important; transition: none !important; }
-  .window { overflow-y: auto; }
 }

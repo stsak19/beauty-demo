@@ -291,7 +291,25 @@ void main(){
     const top = story.getBoundingClientRect().top + scrollY
     scrollTo({ top: top + (story.offsetHeight - innerHeight) * (i + .5) / beats.length })
   }))
-  const page = document.querySelector('.window')
+  const deck = document.querySelector('.deck')
+  const glimpses = [...deck.children]
+  const tabs = all('.tabs button')
+  let front = 0
+  let picked = false
+  function deal(i) {
+    if (i === front) return
+    glimpses[front].classList.add('leaving')
+    front = i
+    glimpses.forEach((x, k) => { x.classList.toggle('front', k === i); x.classList.toggle('second', k === (i + 1) % glimpses.length) })
+    tabs.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)))
+  }
+  glimpses[1].classList.add('second')
+  glimpses.forEach((x, i) => {
+    x.addEventListener('animationend', () => x.classList.remove('leaving'))
+    x.addEventListener('click', () => { picked = true; deal(i === front ? (i + 1) % glimpses.length : i) })
+  })
+  // Once someone chooses, the scroll no longer changes the card under their hand.
+  tabs.forEach((x, i) => x.addEventListener('click', () => { picked = true; deal(i) }))
   const steps = document.querySelector('.start ol')
   let due = false
   function scrub() {
@@ -299,11 +317,10 @@ void main(){
     const s = story.getBoundingClientRect()
     tell(clamp(Math.floor(-s.top / (s.height - innerHeight) * beats.length), 0, beats.length - 1))
     if (calm) return
-    const w = page.getBoundingClientRect()
-    if (w.top < innerHeight && w.bottom > 0) {
-      const through = clamp((innerHeight * .75 - w.top) / (innerHeight * .55 + w.height * .6))
-      const picture = page.firstElementChild
-      picture.style.transform = `translateY(${-through * Math.max(0, picture.offsetHeight - w.height)}px)`
+    const w = deck.getBoundingClientRect()
+    if (!picked && w.top < innerHeight && w.bottom > 0) {
+      const through = clamp((innerHeight - w.bottom + w.height * .3) / (innerHeight * .75))
+      deal(Math.min(glimpses.length - 1, Math.floor(through * glimpses.length)))
     }
     const o = steps.getBoundingClientRect()
     const p = clamp((innerHeight * .85 - o.top) / Math.max(innerHeight * .4, o.height))
