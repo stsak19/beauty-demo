@@ -680,6 +680,7 @@ void main(){
     { who: 'Ειρήνη', what: 'Ενυδάτωση', c: 0, s: 0, l: 2 },
     { who: 'Μάρθα', what: 'Βαθύς καθαρισμός', c: 0, s: 5, l: 3 },
     { who: 'Δανάη', what: 'Anti-ageing', c: 1, s: 2, l: 3 },
+    { who: 'Αναστασία', what: 'Βαθύς καθαρισμός', c: 1, s: 6, l: 3 },
   ]
   const hour = (s) => `${10 + Math.floor(s / 2)}:${s % 2 ? '30' : '00'}`
   const cal = $('cal')
@@ -753,80 +754,7 @@ void main(){
   }
   const slots = visits.map((visit, i) => add(visit, i === 1))
 
-  /* A new appointment leaves the client's record and is booked in the calendar. */
   const screens = document.querySelector('.screens')
-  const fresh = { who: 'Αναστασία', what: 'Βαθύς καθαρισμός', c: 1, s: 6, l: 3 }
-  const chip = document.createElement('button')
-  chip.type = 'button'
-  chip.className = 'slot chip'
-  chip.innerHTML = `<b>${fresh.who}</b>${fresh.what}`
-  chip.setAttribute('aria-label', `Νέο ραντεβού: ${fresh.who}, ${fresh.what}. Πατήστε για να μπει στο ημερολόγιο.`)
-  document.querySelector('.lay').append(chip)
-  /** The place of the chip, measured from the day it may land on. */
-  const over = () => {
-    const [a, b] = [chip.getBoundingClientRect(), day.getBoundingClientRect()]
-    const [c, s] = near(a.left + a.width / 2 - b.left - b.width / 4, a.top - b.top)
-    const inside = a.left + a.width / 2 > b.left && a.left + a.width / 2 < b.right && a.top + a.height / 2 > b.top && a.top + a.height / 2 < b.bottom
-    return inside ? [clamp(c, 0, 1), clamp(s, 0, SLOTS - fresh.l)] : [-1, -1]
-  }
-  function book(c, s, focus) {
-    ghost.hidden = true
-    chip.classList.remove('held')
-    if (!free(fresh, c, s)) {
-      chip.style.translate = ''
-      if (c >= 0) $('moved').textContent = 'Εκεί δεν χωρά. Δοκιμάστε μια ελεύθερη ώρα.'
-      return
-    }
-    Object.assign(fresh, { c, s })
-    visits.push(fresh)
-    chip.hidden = true
-    document.querySelector('.try').hidden = true
-    const { slot } = add(fresh, false)
-    $('moved').textContent = `Νέο ραντεβού για ${fresh.who}: ${hour(s)}, ${STAFF[c]}.`
-    if (focus) slot.focus({ preventScroll: true })
-    if (!calm) slot.animate({ scale: ['1.08', '1'] }, { duration: 350, easing: 'cubic-bezier(.3, 1.4, .5, 1)' })
-  }
-  /** Back to the record, so that the reader can do it too. */
-  function unbook() {
-    visits.splice(visits.indexOf(fresh), 1)
-    day.lastElementChild.remove()
-    chip.style.translate = ''
-    chip.hidden = false
-    document.querySelector('.try').hidden = false
-  }
-  const firstFree = () => {
-    for (const c of [1, 0]) for (const s of [6, 5, 7, 8, 4, 3, 2, 1, 0]) if (free(fresh, c, s)) return [c, s]
-    return [-1, -1]
-  }
-  let dragged = false
-  chip.addEventListener('dragstart', (e) => e.preventDefault())
-  chip.addEventListener('click', (e) => {
-    if (!dragged) book(...firstFree(), !e.detail)
-    dragged = false
-  })
-  chip.addEventListener('pointerdown', (e) => {
-    if (e.button) return
-    dragged = false
-    chip.setPointerCapture(e.pointerId)
-    const move = (n) => {
-      const [dx, dy] = [n.clientX - e.clientX, n.clientY - e.clientY]
-      if (!dragged && Math.hypot(dx, dy) < 6) return
-      dragged = true
-      chip.classList.add('held')
-      chip.style.translate = `${dx}px ${dy}px`
-      shade(fresh, ...over())
-    }
-    const stop = (n) => {
-      chip.removeEventListener('pointermove', move)
-      chip.removeEventListener('pointerup', stop)
-      chip.removeEventListener('pointercancel', stop)
-      if (dragged) book(...(n.type === 'pointerup' ? over() : [-1, -1]))
-    }
-    chip.addEventListener('pointermove', move)
-    chip.addEventListener('pointerup', stop)
-    chip.addEventListener('pointercancel', stop)
-  })
-
   if (!calm) {
     const guide = pointer(screens)
     const { hand, place, wait, glide } = guide
@@ -839,93 +767,107 @@ void main(){
     const settle = () => {
       hand.classList.remove('on', 'down')
       ghost.hidden = true
-      chip.classList.remove('held')
-      chip.style.translate = ''
       first.slot.classList.remove('held')
       first.place()
     }
     const press = async (down) => { hand.classList.toggle('down', down); await wait(260) }
-    guide.play(cal, .75, screens, async () => {
-      // An appointment changes hour,
+    /** The hand takes the first appointment to another hour or person. */
+    async function carry(c, s) {
+      const visit = visits[0]
       const [x, y] = spot(first.slot, .6, .6)
-      place(x + 60, y + 70)
-      hand.classList.add('on')
-      await glide(x, y, 600)
+      const [left, top] = [first.slot.offsetLeft, first.slot.offsetTop]
+      const [w, row] = [day.offsetWidth / 2, day.offsetHeight / SLOTS]
       await press(true)
-      const [left, top, row] = [first.slot.offsetLeft, first.slot.offsetTop, day.offsetHeight / SLOTS]
       first.slot.classList.add('held')
-      await glide(x, y + row * 2, 900, (a, b) => {
-        first.slot.style.left = `${left}px`
+      await glide(x + (c - visit.c) * w, y + (s - visit.s) * row, 950, (a, b) => {
+        first.slot.style.left = `${left + a - x}px`
         first.slot.style.top = `${top + b - y}px`
-        shade(visits[0], 0, near(0, top + b - y)[1])
+        shade(visit, ...near(left + a - x, top + b - y))
       })
       await wait(200)
       first.slot.classList.remove('held')
       ghost.hidden = true
-      first.put(0, 2)
+      first.put(c, s)
       await press(false)
-      // and a new one comes from the client's record.
-      const [cx, cy] = spot(chip, .6, .6)
-      await glide(cx, cy, 800)
-      await press(true)
-      chip.classList.add('held')
-      const [tx, ty] = spot(day, .75, .6)
-      const [sx, sy] = spot(chip, .5, 0)
-      await glide(cx + tx - sx, cy + ty - sy, 1200, (a, b) => {
-        chip.style.translate = `${a - cx}px ${b - cy}px`
-        shade(fresh, ...over())
-      })
-      await wait(250)
-      book(1, 6)
-      await press(false)
+      await wait(550)
+    }
+    guide.play(cal, .75, screens, async () => {
+      const [x, y] = spot(first.slot, .6, .6)
+      place(x + 60, y + 70)
+      hand.classList.add('on')
+      await glide(x, y, 600)
+      // Another hour, another person, and back where it was.
+      await carry(0, 2)
+      await carry(1, 0)
+      await carry(0, 0)
       hand.classList.remove('on')
-      await wait(1300)
-      unbook()
-      chip.animate({ opacity: [0, 1], scale: ['.9', '1'] }, { duration: 400 })
-      first.put(0, 0)
       $('moved').textContent = hint
     }, settle)
   }
 
   /* ---------- packages ---------- */
-  // One bottle, a third fuller with each package. A phone has it in the bar at the bottom, where it is always in sight.
-  const bottles = all('.bottle')
-  const FULLNESS = [154, 114, 76, 76]
-  let chosen = 1
-  let level = 200
-  let resting = 0
-  function fill(pack) {
-    const more = FULLNESS[pack] < level
-    level = FULLNESS[pack]
-    for (const bottle of bottles) {
-      bottle.style.setProperty('--level', `${level}px`)
-      if (calm) continue
-      bottle.classList.add('stir')
-      if (!more) continue
-      bottle.querySelector('.bulb').animate({ transform: ['none', 'scale(.72, .9)', 'none'] }, { duration: 420 })
-      for (let i = 0; i < 3; i++) bottle.querySelector('.drip').animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${level - 62}px)` }], { duration: 340, delay: 120 + i * 230, easing: 'ease-in' })
-    }
-    clearTimeout(resting)
-    resting = setTimeout(() => bottles.forEach((bottle) => bottle.classList.remove('stir')), 3200)
-  }
+  // The bottle is nearly empty until a package is chosen. Then it goes to the level of that package and stays there.
+  const bottle = document.querySelector('.bottle')
+  const EMPTY = 294
+  const LEVELS = [259, 209, 162, 162]
+  const goal = (pack) => LEVELS[pack] ?? EMPTY
+  let chosen = -1
   let poured = false
+  let level = EMPTY
+  let speed = 0
+  let slosh = 0
+  let clock = 0
+  let bubbles = []
+  let pouring = 0
+  function flow(now) {
+    const step = Math.min(.032, (now - clock) / 1000)
+    clock = now
+    const target = poured ? goal(chosen) : EMPTY
+    if (calm) [level, speed] = [target, 0]
+    speed += ((target - level) * 15 - speed * 5.4) * step
+    level += speed * step
+    slosh += (Math.min(9, Math.abs(speed) * .075) - slosh) * Math.min(1, step * (Math.abs(speed) > 12 ? 7 : 1.5))
+    // The surface is a tilted disc: its far edge, its near edge, and a wave that dies out.
+    const edge = (side) => Array.from({ length: 27 }, (_, i) => {
+      const x = 35 + i * 5
+      const round = Math.sqrt(Math.max(0, 1 - ((x - 100) / 64) ** 2)) * 6.5
+      return `${x} ${(level + side * round + Math.sin(x * .05 + now / 170 + side) * slosh + (x - 100) * .04 * slosh * Math.sin(now / 260)).toFixed(1)}`
+    })
+    const near = edge(1)
+    $('surface').setAttribute('d', `M${edge(-1).join('L')}L${[...near].reverse().join('L')}z`)
+    const body = `M${near.join('L')}L165 312L35 312z`
+    $('liquid').setAttribute('d', body)
+    $('depth').setAttribute('d', body)
+    bottle.style.setProperty('--full', ((EMPTY - level) / (EMPTY - 162)).toFixed(3))
+    if (target < level - 12 && bubbles.length < 16 && Math.random() < .35) bubbles.push({ x: 100 + (Math.random() - .5) * 16, y: 288, r: 1 + Math.random() * 3, way: (Math.random() - .5) * 26 })
+    bubbles = bubbles.filter((b) => (b.y -= (34 + b.r * 16) * step) > level + 5)
+    $('bubbles').innerHTML = bubbles.map((b) => `<circle cx="${(b.x + b.way * (288 - b.y) / 100).toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r.toFixed(1)}" fill-opacity=".5"/>`).join('')
+    const still = Math.abs(target - level) < .2 && Math.abs(speed) < .5 && slosh < .12 && !bubbles.length
+    pouring = still ? 0 : requestAnimationFrame(flow)
+  }
+  function wake() {
+    if (pouring) return
+    clock = performance.now()
+    pouring = requestAnimationFrame(flow)
+  }
+  function fill() {
+    all('.marks path').forEach((mark, i) => mark.classList.toggle('on', i === Math.min(2, chosen)))
+    if (!calm && goal(chosen) < level - 5) bottle.querySelector('.bulb').animate({ transform: ['none', 'scale(.74, .88)', 'none', 'scale(.8, .92)', 'none'] }, { duration: 1100, easing: 'ease-in-out' })
+    wake()
+  }
   addEventListener('pack', (e) => {
     const changed = e.detail.pack !== chosen
     chosen = e.detail.pack
-    if (poured) fill(chosen)
-    if (changed && !calm) $('pick').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+    if (poured) fill()
+    if (changed && !calm) for (const id of ['pick', 'shown']) $(id).animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
   })
-  // It is empty until the reader arrives, and a mouse over a package shows how far that one fills it.
+  wake() // draws the little that is in it
   new IntersectionObserver(([seen], watch) => {
     if (!seen.isIntersecting) return
     watch.disconnect()
     poured = true
-    setTimeout(() => fill(chosen), calm ? 0 : 700)
-  }, { threshold: .15 }).observe(document.querySelector('.steps'))
-  all('.step').forEach((step, pack) => {
-    step.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') fill(pack) })
-    step.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') fill(chosen) })
-  })
+    fill()
+  }, { threshold: .4 }).observe(bottle)
   // The packages rise one after the other, each a step above the last.
   if (!calm) {
     const steps = all('.step')

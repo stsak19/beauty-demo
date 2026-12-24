@@ -33,18 +33,19 @@
   const FULL = 2
   const CUSTOM = 3
   const EXTRAS = { reviews: 'αξιολογήσεις και follow', newsletter: 'newsletter', photos: 'φωτογραφίες πριν και μετά' }
-  const saved = Number(keep.read('pack') ?? 1)
-  let pack = PACKS[saved] ? saved : 1
+  const NONE = { name: 'Κανένα πακέτο ακόμη', extras: [] }
+  let pack = Number(keep.read('pack') ?? -1) // -1: nothing chosen yet
+  if (!PACKS[pack]) pack = -1
   for (const key of (keep.read('extras') ?? '').split(',')) if (EXTRAS[key]) $(`need-${key}`).checked = true
 
   let edited = false
   function letter(extras) {
-    const want = pack === CUSTOM ? 'με ενδιαφέρει κάτι εξατομικευμένο' : `με ενδιαφέρει το πακέτο «${PACKS[pack].name}»`
+    const want = pack < 0 ? 'με ενδιαφέρει η εφαρμογή σας' : pack === CUSTOM ? 'με ενδιαφέρει κάτι εξατομικευμένο' : `με ενδιαφέρει το πακέτο «${PACKS[pack].name}»`
     const own = pack === CUSTOM ? 'Θέλω να φτιάξουμε: \n\n' : ''
     return `Καλησπέρα,\n\n${want}${extras.length ? ` με πρόσθετα: ${extras.join(', ')}` : ''}. Θα ήθελα μια προσφορά.\n\n${own}Ινστιτούτο: \nΌνομα: \nΤηλέφωνο: `
   }
   function count() {
-    const { name, price, note = '', extras: offered } = PACKS[pack]
+    const { name, price, note = '', extras: offered } = PACKS[pack] ?? NONE
     const ticked = Object.keys(EXTRAS).filter((key) => $(`need-${key}`).checked)
     // A tick stays when its package already includes it, and counts again if the reader steps down.
     const extras = ticked.filter((key) => offered.includes(key)).map((key) => EXTRAS[key])
@@ -52,9 +53,11 @@
     $('extras').hidden = !offered.length
     document.querySelectorAll('button[data-pack]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pack) === pack)))
     $('pick').textContent = name
+    $('pick').previousElementSibling.hidden = pack < 0
+    $('shown').textContent = pack < 0 ? 'Διαλέξτε πακέτο' : name
     $('extra').textContent = [extras.length && `Με πρόσθετα: ${extras.join(', ')}.`, note].filter(Boolean).join(' ')
     $('why').textContent = ['newsletter', 'photos'].every((key) => ticked.includes(key)) && pack < FULL ? 'Το «Πλήρες» τα έχει ήδη, μαζί με προσφορές και ρόλους προσωπικού.' : ''
-    $('price').textContent = price ? `${price}${extras.length ? ', συν τα πρόσθετα' : ''}` : 'Τιμή με προσφορά'
+    $('price').textContent = pack < 0 ? '' : price ? `${price}${extras.length ? ', συν τα πρόσθετα' : ''}` : 'Τιμή με προσφορά'
     dispatchEvent(new CustomEvent('pack', { detail: { pack } }))
     keep.write('pack', pack)
     keep.write('extras', ticked.join())
