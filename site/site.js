@@ -39,7 +39,7 @@
     { key: 'newsletter', name: 'Newsletter', note: 'Mailchimp σε προετοιμασία', in: [1, 1, 2] },
     { key: 'photos', name: 'Φωτογραφίες πριν και μετά', in: [1, 1, 2] },
     { key: 'roles', name: 'Ρόλοι προσωπικού', in: [0, 0, 2] },
-    { key: 'payments', name: 'Πληρωμές', note: 'με κάρτα, σε προετοιμασία', in: [1, 1, 1] },
+    { key: 'payments', name: 'Πληρωμές', note: 'δέσμευση ποσού με το ημερολόγιο, σε προετοιμασία', in: [0, 1, 1] },
   ]
   const CHOICES = FEATURES.filter((f) => f.key)
   const TICK = '<svg viewBox="0 0 20 20" role="img" aria-label="Περιλαμβάνεται"><path d="M3 10.5l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'
@@ -81,10 +81,16 @@
   }
   const mark = (keys) => CHOICES.forEach((f) => { $(`need-${f.key}`).checked = keys.includes(f.key) })
   mark((keep.read('needs') ?? 'page,reviews').split(','))
-  $('matrix').addEventListener('change', count)
+  $('matrix').addEventListener('change', (e) => {
+    // An amount is held when an appointment is booked, so payments need the calendar.
+    if (e.target.id === 'need-payments' && e.target.checked) $('need-calendar').checked = true
+    if (e.target.id === 'need-calendar' && !e.target.checked) $('need-payments').checked = false
+    count()
+  })
   document.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => {
-    // What is an add-on everywhere stays as the reader left it.
-    mark(CHOICES.filter((f) => f.in[b.dataset.pack] === 2 || (f.in.every((x) => x === 1) && $(`need-${f.key}`).checked)).map((f) => f.key))
+    // Payments are in no package, so they stay as the reader left them wherever they are offered.
+    const pays = b.dataset.pack > 0 && $('need-payments').checked
+    mark(CHOICES.filter((f) => f.in[b.dataset.pack] === 2 || (pays && ['payments', 'calendar'].includes(f.key))).map((f) => f.key))
     count()
   }))
 
