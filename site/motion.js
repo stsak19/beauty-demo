@@ -123,9 +123,12 @@ void main(){
       stage.append(paper)
       return paper
     })
+    stage.classList.add('covered')
     let timer = 0
     function toss(paper, x, y) {
       sheets.splice(sheets.indexOf(paper), 1)
+      // The notes behind the paper are written when the last sheet leaves.
+      if (!sheets.length) setTimeout(() => stage.classList.remove('covered'), 350)
       paper.style.pointerEvents = 'none'
       const from = getComputedStyle(paper).translate
       const move = paper.animate([
