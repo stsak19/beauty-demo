@@ -285,31 +285,31 @@ void main(){
     beats.forEach((x, k) => { x.classList.toggle('now', k === i); x.firstElementChild.setAttribute('aria-expanded', String(k === i)) })
     cards.forEach((x, k) => { x.classList.toggle('now', k === i); x.classList.toggle('past', k < i) })
     document.querySelector('.qr').classList.toggle('gone', i > 0)
-    if (i === 2) setTimeout(() => beat === 2 && hint(), 600)
+    if (i === 3) setTimeout(() => beat === 3 && hint(), 600)
   }
   beats.forEach((x, i) => x.firstElementChild.addEventListener('click', () => {
     const top = story.getBoundingClientRect().top + scrollY
     scrollTo({ top: top + (story.offsetHeight - innerHeight) * (i + .5) / beats.length })
   }))
-  const deck = document.querySelector('.deck')
-  const glimpses = [...deck.children]
-  const tabs = all('.tabs button')
-  let front = 0
-  let picked = false
-  function deal(i) {
-    if (i === front) return
-    glimpses[front].classList.add('leaving')
-    front = i
-    glimpses.forEach((x, k) => { x.classList.toggle('front', k === i); x.classList.toggle('second', k === (i + 1) % glimpses.length) })
-    tabs.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)))
+  const plan = document.querySelector('.plan')
+  const bits = [...plan.children]
+  all('.parts button').forEach((x, i) => x.addEventListener('click', () => {
+    const on = x.getAttribute('aria-pressed') !== 'true'
+    x.setAttribute('aria-pressed', String(on))
+    bits[i].classList.toggle('out', !on)
+  }))
+  if (!calm) {
+    // The page is put together once, piece by piece, in front of the reader.
+    const build = new IntersectionObserver(([x]) => {
+      if (!x.isIntersecting) return
+      build.disconnect()
+      bits.forEach((bit, i) => bit.animate(
+        [{ translate: `${i % 2 ? 130 : -130}px -60px`, rotate: `${i % 2 ? 9 : -9}deg`, opacity: 0 }, { translate: '0 0', rotate: '0deg', opacity: 1 }],
+        { duration: 750, delay: 150 + i * 190, easing: 'cubic-bezier(.2, .9, .3, 1.1)', fill: 'backwards' },
+      ))
+    }, { threshold: .35 })
+    build.observe(plan)
   }
-  glimpses[1].classList.add('second')
-  glimpses.forEach((x, i) => {
-    x.addEventListener('animationend', () => x.classList.remove('leaving'))
-    x.addEventListener('click', () => { picked = true; deal(i === front ? (i + 1) % glimpses.length : i) })
-  })
-  // Once someone chooses, the scroll no longer changes the card under their hand.
-  tabs.forEach((x, i) => x.addEventListener('click', () => { picked = true; deal(i) }))
   const steps = document.querySelector('.start ol')
   let due = false
   function scrub() {
@@ -317,11 +317,6 @@ void main(){
     const s = story.getBoundingClientRect()
     tell(clamp(Math.floor(-s.top / (s.height - innerHeight) * beats.length), 0, beats.length - 1))
     if (calm) return
-    const w = deck.getBoundingClientRect()
-    if (!picked && w.top < innerHeight && w.bottom > 0) {
-      const through = clamp((innerHeight - w.bottom + w.height * .3) / (innerHeight * .75))
-      deal(Math.min(glimpses.length - 1, Math.floor(through * glimpses.length)))
-    }
     const o = steps.getBoundingClientRect()
     const p = clamp((innerHeight * .85 - o.top) / Math.max(innerHeight * .4, o.height))
     steps.style.setProperty('--p', p)
