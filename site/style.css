@@ -133,7 +133,7 @@ html:not(.js) :is(.parts, .how) { display: none; }
 .mark { position: absolute; z-index: 3; border-radius: 3px; background: var(--ink); pointer-events: none; }
 .how { display: flex; gap: 6px 18px; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 14px; line-height: 1.45; }
 .how .plain { flex: none; }
-.reviews { padding-block: 0; }
+.reviews { padding-block: 0; background: var(--sand); }
 .reviews .say { padding-block: 56px; }
 .peek { height: clamp(440px, 40vw, 560px); overflow: clip; padding-top: 56px; }
 .peek .phone { width: 330px; margin-inline: auto; }
