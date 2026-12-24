@@ -39,6 +39,7 @@
     { key: 'newsletter', name: 'Newsletter', note: 'Mailchimp σε προετοιμασία', in: [1, 1, 2] },
     { key: 'photos', name: 'Φωτογραφίες πριν και μετά', in: [1, 1, 2] },
     { key: 'roles', name: 'Ρόλοι προσωπικού', in: [0, 0, 2] },
+    { key: 'payments', name: 'Πληρωμές', note: 'με κάρτα, σε προετοιμασία', in: [1, 1, 1] },
   ]
   const CHOICES = FEATURES.filter((f) => f.key)
   const TICK = '<svg viewBox="0 0 20 20" role="img" aria-label="Περιλαμβάνεται"><path d="M3 10.5l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'
@@ -53,8 +54,8 @@
   function choose(needs) {
     let pack = PACKS.findIndex((_, i) => needs.every((f) => f.in[i] > 0))
     const extras = (i) => needs.filter((f) => f.in[i] === 1)
-    // With every add-on of the middle package, the full one is the simpler answer.
-    const all = pack === 1 && extras(1).length === CHOICES.filter((f) => f.in[1] === 1).length
+    // With every add-on that the full package includes, the full one is the simpler answer.
+    const all = pack === 1 && CHOICES.filter((f) => f.in[1] === 1 && f.in[2] === 2).every((f) => needs.includes(f))
     if (all) pack = 2
     const free = CHOICES.filter((f) => f.in[pack] === 2 && !needs.includes(f))
     return { pack, extras: extras(pack), free }
@@ -82,7 +83,8 @@
   mark((keep.read('needs') ?? 'page,reviews').split(','))
   $('matrix').addEventListener('change', count)
   document.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => {
-    mark(CHOICES.filter((f) => f.in[b.dataset.pack] === 2).map((f) => f.key))
+    // What is an add-on everywhere stays as the reader left it.
+    mark(CHOICES.filter((f) => f.in[b.dataset.pack] === 2 || (f.in.every((x) => x === 1) && $(`need-${f.key}`).checked)).map((f) => f.key))
     count()
   }))
 
