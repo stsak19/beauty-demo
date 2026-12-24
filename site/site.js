@@ -27,10 +27,11 @@
   const PACKS = [
     { name: 'Φόρμα', price: site.prices.form, extras: ['reviews', 'newsletter', 'photos'] },
     { name: 'Φόρμα + Σελίδα', price: site.prices.page, extras: ['newsletter', 'photos'] },
-    { name: 'Ραντεβού + Πληρωμές', price: site.prices.booking, extras: ['newsletter', 'photos'], note: 'Οι πληρωμές ετοιμάζονται.' },
-    { name: 'Πλήρες', price: site.prices.full, extras: [], note: 'Στα μέτρα σας. Οι πληρωμές ετοιμάζονται.' },
+    { name: 'Πλήρες', price: site.prices.full, extras: [], note: 'Οι πληρωμές ετοιμάζονται.' },
+    { name: 'Εξατομίκευση', price: site.prices.custom, extras: [], note: 'Φτιάχνουμε αυτό που θέλετε εσείς.' },
   ]
-  const FULL = 3
+  const FULL = 2
+  const CUSTOM = 3
   const EXTRAS = { reviews: 'αξιολογήσεις και follow', newsletter: 'newsletter', photos: 'φωτογραφίες πριν και μετά' }
   const saved = Number(keep.read('pack') ?? 1)
   let pack = PACKS[saved] ? saved : 1
@@ -38,8 +39,9 @@
 
   let edited = false
   function letter(extras) {
-    const own = pack === FULL ? 'Θέλω να φτιάξουμε και: \n\n' : ''
-    return `Καλησπέρα,\n\nμε ενδιαφέρει το πακέτο «${PACKS[pack].name}»${extras.length ? ` με πρόσθετα: ${extras.join(', ')}` : ''}. Θα ήθελα μια προσφορά.\n\n${own}Ινστιτούτο: \nΌνομα: \nΤηλέφωνο: `
+    const want = pack === CUSTOM ? 'με ενδιαφέρει κάτι εξατομικευμένο' : `με ενδιαφέρει το πακέτο «${PACKS[pack].name}»`
+    const own = pack === CUSTOM ? 'Θέλω να φτιάξουμε: \n\n' : ''
+    return `Καλησπέρα,\n\n${want}${extras.length ? ` με πρόσθετα: ${extras.join(', ')}` : ''}. Θα ήθελα μια προσφορά.\n\n${own}Ινστιτούτο: \nΌνομα: \nΤηλέφωνο: `
   }
   function count() {
     const { name, price, note = '', extras: offered } = PACKS[pack]
@@ -48,12 +50,12 @@
     const extras = ticked.filter((key) => offered.includes(key)).map((key) => EXTRAS[key])
     for (const key in EXTRAS) $(`need-${key}`).parentElement.hidden = !offered.includes(key)
     $('extras').hidden = !offered.length
-    document.querySelectorAll('[data-pack]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pack) === pack)))
+    document.querySelectorAll('button[data-pack]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pack) === pack)))
     $('pick').textContent = name
     $('extra').textContent = [extras.length && `Με πρόσθετα: ${extras.join(', ')}.`, note].filter(Boolean).join(' ')
-    $('why').textContent = ['newsletter', 'photos'].every((key) => ticked.includes(key)) && pack !== FULL ? 'Το «Πλήρες» τα έχει ήδη, μαζί με προσφορές και ρόλους προσωπικού.' : ''
+    $('why').textContent = ['newsletter', 'photos'].every((key) => ticked.includes(key)) && pack < FULL ? 'Το «Πλήρες» τα έχει ήδη, μαζί με προσφορές και ρόλους προσωπικού.' : ''
     $('price').textContent = price ? `${price}${extras.length ? ', συν τα πρόσθετα' : ''}` : 'Τιμή με προσφορά'
-    dispatchEvent(new CustomEvent('pack', { detail: { pack, level: [4, 6, 8, 12][pack] + extras.length } }))
+    dispatchEvent(new CustomEvent('pack', { detail: { pack, level: [4, 6, 11, 12][pack] + extras.length } }))
     keep.write('pack', pack)
     keep.write('extras', ticked.join())
     if (!edited) $('message').value = letter(extras)

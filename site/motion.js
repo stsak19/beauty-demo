@@ -1012,7 +1012,7 @@ void main(){
       const { pack } = e.detail
       best.classList.toggle('chosen', pack === 3)
       if (was !== null && was !== 3 && pack === 3) {
-        const b = best.querySelector('button').getBoundingClientRect()
+        const b = best.querySelector('.btn').getBoundingClientRect()
         const r = canvas.getBoundingClientRect()
         burst(b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top, 70)
       }

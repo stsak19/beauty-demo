@@ -5,5 +5,5 @@ window.SITE = {
   email: '',
   phone: '',
   // Για παράδειγμα '49 € τον μήνα'. Κενό: «Τιμή με προσφορά».
-  prices: { form: '', page: '', booking: '', full: '' },
+  prices: { form: '', page: '', full: '', custom: '' },
 }
