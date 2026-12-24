@@ -58,6 +58,7 @@ nav a:hover { text-decoration: underline; }
 .parts [aria-pressed=true] { background: var(--dye); color: #fff; }
 html:not(.js) :is(.parts, .how) { display: none; }
 .maker { justify-self: center; width: 100%; max-width: 460px; }
+.page { overflow-x: clip; }
 .plan { position: relative; display: flex; flex-direction: column; gap: 8px; height: 380px; padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 14px 40px rgb(60 40 20 / .16); font-size: 14px; user-select: none; }
 .bit { flex: var(--size, 1); container-type: size; }
 .b-photo { --size: 3.4; }
@@ -88,14 +89,22 @@ html:not(.js) :is(.parts, .how) { display: none; }
 .live .bit.out { opacity: 0; visibility: hidden; scale: .6; transition: opacity .25s, scale .25s, visibility .25s; }
 .live .bit.held { z-index: 4; opacity: .88; cursor: grabbing; transition: none; filter: drop-shadow(0 12px 18px rgb(60 40 20 / .35)); }
 .live.sizing .bit { transition: none; }
-.corner { position: absolute; right: -15px; bottom: -15px; z-index: 1; width: 40px; height: 40px; cursor: nwse-resize; touch-action: none; opacity: 0; pointer-events: none; }
-.corner::after { content: ''; position: absolute; inset: 12px; border: 2px solid #fff; border-radius: 50%; background: var(--dye); box-shadow: 0 1px 5px rgb(60 40 20 / .5); }
-.picked .corner, .bit:hover .corner { opacity: 1; pointer-events: auto; }
+.corner { position: absolute; right: -10px; bottom: -10px; z-index: 2; width: 36px; height: 36px; cursor: nwse-resize; touch-action: none; }
+.corner::after, .dot { border: 2px solid #fff; border-radius: 50%; background: var(--dye); box-shadow: 0 1px 4px rgb(60 40 20 / .45); }
+.corner::after { content: ''; position: absolute; inset: 11px; transition: scale .2s; }
+.dot { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; }
+/* The handle: a small tab with dots on the top edge of every piece. */
+.grab { position: absolute; top: -13px; left: calc(50% - 26px); z-index: 1; display: grid; place-items: center; width: 52px; height: 26px; touch-action: none; }
+.grip { display: inline-block; width: 28px; height: 12px; border-radius: 6px; background: radial-gradient(circle, var(--dye) 0 1.3px, transparent 1.8px) center / 6px 100% content-box, #fff; padding: 0 5px; box-shadow: 0 1px 4px rgb(60 40 20 / .45); vertical-align: -1px; transition: scale .2s; }
+:is(.bit:hover, .picked) .grip { scale: 1.2; }
+.bit:hover .corner::after, .picked .corner::after { scale: 1.25; }
+.hand { position: absolute; left: 0; top: 0; z-index: 6; width: 38px; height: 38px; margin: -3px 0 0 -13px; pointer-events: none; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 4px 6px rgb(60 40 20 / .4)); }
+.hand.on { opacity: 1; }
+.hand svg { display: block; transform-origin: 35% 10%; transition: scale .18s; }
+.hand.down svg { scale: .82; }
 .mark { position: absolute; z-index: 3; border-radius: 3px; background: var(--ink); pointer-events: none; }
-.how { display: flex; gap: 6px 18px; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 14px; line-height: 1.4; }
+.how { display: flex; gap: 6px 18px; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 14px; line-height: 1.45; }
 .how .plain { flex: none; }
-.how .touch { display: none; }
-@media (hover: none) { .how .mouse { display: none; } .how .touch { display: inline; } }
 .reviews { padding-block: 0; }
 .reviews .say { padding-block: 56px; }
 .peek { height: clamp(440px, 40vw, 560px); overflow: clip; padding-top: 56px; }

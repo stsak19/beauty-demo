@@ -405,7 +405,10 @@ void main(){
     bit.setAttribute('aria-label', `${NAMES[id]}. Βέλη για θέση, συν και πλην για μέγεθος.`)
     const corner = document.createElement('div')
     corner.className = 'corner'
-    bit.append(corner)
+    const grab = document.createElement('div')
+    grab.className = 'grab'
+    grab.innerHTML = '<div class="grip"></div>'
+    bit.append(grab, corner)
     corner.addEventListener('pointerdown', (e) => {
       if (e.button) return
       e.stopPropagation()
@@ -417,8 +420,8 @@ void main(){
     })
     bit.addEventListener('pointerdown', (e) => {
       if (e.button) return
-      // A finger first chooses a piece and then drags it, so that the page can still be scrolled from here.
-      const ready = e.pointerType === 'mouse' || bit.classList.contains('picked')
+      // A finger first chooses a piece and then drags it, so that the page can still be scrolled from here. The handle works at once.
+      const ready = e.pointerType === 'mouse' || bit.classList.contains('picked') || grab.contains(e.target)
       if (!ready) return
       pick(id)
       let goal = null
@@ -480,7 +483,6 @@ void main(){
   })
   plan.append(mark)
   plan.classList.add('live')
-  pick(1)
   new ResizeObserver(lay).observe(plan)
   lay()
   if (!calm) {
@@ -492,8 +494,94 @@ void main(){
         [{ translate: `${i % 2 ? 130 : -130}px -60px`, rotate: `${i % 2 ? 9 : -9}deg`, opacity: 0 }, { translate: '0 0', rotate: '0deg', opacity: 1 }],
         { duration: 750, delay: 150 + i * 190, easing: 'cubic-bezier(.2, .9, .3, 1.1)', fill: 'backwards' },
       ))
+      setTimeout(() => watch.observe(plan), 1700)
     }, { threshold: .35 })
     build.observe(plan)
+
+    // Then a hand shows, once, that the pieces can be moved and resized. The first touch of the reader ends it.
+    const page = $('page')
+    const hand = document.createElement('div')
+    hand.className = 'hand'
+    hand.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff" stroke="#2c2119" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M7 13.5V3.7a1.7 1.7 0 0 1 3.4 0v6.1-1a1.6 1.6 0 0 1 3.2 0v1.4-.6a1.6 1.6 0 0 1 3.2 0v1.5-.4a1.5 1.5 0 0 1 3 0v5.1c0 3.7-2.3 6.2-6 6.2-2.9 0-4.4-1.1-5.8-3.3l-3.7-5.7c-1.1-1.8 1.1-3.2 2.700-1.500z"/></svg>'
+    plan.append(hand)
+    let over = false
+    let [hx, hy] = [0, 0]
+    const place = (x, y) => { [hx, hy] = [x, y]; hand.style.translate = `${x}px ${y}px` }
+    const tween = (ms, step) => new Promise((done, stop) => {
+      const start = performance.now()
+      requestAnimationFrame(function tick(now) {
+        if (over) return stop(over)
+        const t = clamp((now - start) / ms)
+        step(t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2)
+        if (t < 1) requestAnimationFrame(tick)
+        else done()
+      })
+    })
+    const wait = (ms) => tween(ms, () => {})
+    const glide = (x, y, ms, also = () => {}) => {
+      const [fx, fy] = [hx, hy]
+      return tween(ms, (t) => { place(fx + (x - fx) * t, fy + (y - fy) * t); also(hx, hy) })
+    }
+    const settle = () => {
+      bits.forEach((x) => x.classList.remove('held'))
+      plan.classList.remove('sizing')
+      hand.classList.remove('on', 'down')
+      point(null)
+      lay()
+    }
+    async function show() {
+      const [photo, care] = [1, 2]
+      const s = spots[care]
+      place(s.left + s.width / 2 + 60, s.top + 90)
+      hand.classList.add('on')
+      await glide(s.left + s.width / 2, s.top, 700)
+      hand.classList.add('down')
+      pick(care)
+      await wait(250)
+      const [x, y] = [hx, hy]
+      const p = spots[photo]
+      bits[care].classList.add('held')
+      await glide(p.left + p.width * .84, p.top + p.height / 2, 1100, (a, b) => {
+        bits[care].style.translate = `${a - x}px ${b - y}px`
+        point(aim(care, a, b))
+      })
+      await wait(350)
+      const [dx, dy] = [hx - x, hy - y]
+      Object.assign(bits[care].style, { left: `${s.left + dx}px`, top: `${s.top + dy}px`, translate: 'none' })
+      bits[care].offsetWidth
+      bits[care].classList.remove('held')
+      hand.classList.remove('down')
+      point(null)
+      move(care, photo, 'right')
+      await wait(700)
+      const q = { ...spots[photo] }
+      await glide(q.left + q.width - 7, q.top + q.height - 7, 700)
+      hand.classList.add('down')
+      pick(photo)
+      await wait(250)
+      plan.classList.add('sizing')
+      const [cx, cy] = [hx, hy]
+      await glide(cx + q.width * .3, cy + 45, 900, (a, b) => size(photo, q.width + a - cx, q.height + b - cy))
+      await wait(250)
+      await glide(cx + q.width * .12, cy + 20, 600, (a, b) => size(photo, q.width + a - cx, q.height + b - cy))
+      settle()
+    }
+    const watch = new IntersectionObserver(([x]) => {
+      if (!x.isIntersecting) return
+      watch.disconnect()
+      if (!over) show().then(end, () => {})
+    }, { threshold: .6 })
+    const calls = ['pointerdown', 'keydown', 'click']
+    function end() {
+      over = true
+      calls.forEach((x) => page.removeEventListener(x, halt, true))
+    }
+    // Puts everything in its place at once, so that the reader's own drag starts from a settled plan.
+    function halt() {
+      end()
+      settle()
+    }
+    calls.forEach((x) => page.addEventListener(x, halt, true))
   }
   const steps = document.querySelector('.start ol')
   let due = false
