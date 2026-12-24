@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Πακέτα, τέσσερις εκδοχές</title>
+<link rel="stylesheet" href="style.css?v=25">
+<style>
+.top-note { padding: clamp(36px, 5vw, 72px) var(--gut) 28px; display: grid; gap: 14px; }
+.top-note h1 { font-size: clamp(32px, 4vw, 56px); max-width: 18em; }
+.top-note p { max-width: 40em; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.jump a { display: flex; align-items: center; min-height: 44px; padding: 6px 16px; border: 1px solid var(--dye); border-radius: 4px; text-decoration: none; font-weight: 500; }
+.jump a:hover { background: var(--tint); }
+.idea { display: grid; gap: clamp(26px, 3vw, 40px); padding: clamp(48px, 6vw, 88px) var(--gut); border-top: 1px solid var(--line); }
+.idea:nth-of-type(even) { background: var(--tint); }
+.idea > header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 20px; align-items: start; padding: 0; }
+.no { grid-row: 1 / 3; font-size: clamp(46px, 5vw, 72px); font-weight: 300; line-height: .95; color: var(--dye); }
+.idea h2 { font-size: clamp(25px, 2.6vw, 36px); }
+.idea header p { max-width: 42em; color: var(--soft); }
+.idea header b { color: var(--deep); }
+.idea small { font-size: 14px; color: var(--soft); }
+.pickers { display: flex; flex-wrap: wrap; gap: 8px; }
+.pickers button { min-height: 48px; padding: 8px 20px; border: 1px solid var(--dye); border-radius: 4px; background: #fff; color: var(--deep); font: 550 16px/1.2 Geologica, sans-serif; cursor: pointer; transition: background .3s, color .3s; }
+.pickers [aria-pressed=true] { background: var(--dye); color: #fff; }
+
+/* 1 bottles */
+.shelf { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 80px); align-items: center; }
+.row { margin-top: 28px; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.row::after { content: ''; position: absolute; left: 0; right: 0; bottom: 62px; height: 9px; border-radius: 3px; background: linear-gradient(#e9dccd, #c9b39b); box-shadow: 0 14px 22px -8px rgb(70 45 20 / .3); }
+.flask { position: relative; z-index: 1; display: grid; grid-template-rows: 1fr 71px; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: 550 clamp(14px, 1.4vw, 19px)/1.2 Geologica, sans-serif; cursor: pointer; }
+.flask span { align-self: end; min-height: 46px; padding: 0 4px; }
+.flask svg { width: min(78%, 190px); overflow: visible; transition: scale .5s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 100%; }
+.flask[aria-pressed=true] svg { scale: 1.13; }
+.flask[aria-pressed=true] span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.flask .pour { transition: transform 1.1s cubic-bezier(.3, 1.1, .5, 1); }
+.flask .pour.up { transform: translateY(150px); }
+.layers { display: grid; gap: 6px; }
+.layer { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 16px; padding: 12px 0; }
+.layer i { grid-row: 1 / 3; border-radius: 5px; background: var(--c); transition: background .4s; box-shadow: inset 0 0 0 1.5px var(--c); }
+.layer b { font-size: 19px; }
+.layer p { line-height: 1.5; }
+.layer.off i { background: none; }
+.layer.off { color: var(--soft); }
+.layer.off b { font-weight: 350; }
+
+/* 2 slider */
+.dial { display: grid; gap: 26px; }
+.stops { display: grid; grid-template-columns: repeat(3, 1fr); font-weight: 550; font-size: clamp(15px, 1.7vw, 22px); line-height: 1.2; }
+.stops span:nth-child(2) { text-align: center; } .stops span:nth-child(3) { text-align: right; }
+.stops span { color: var(--soft); transition: color .3s; } .stops .on { color: var(--ink); }
+.dial input { appearance: none; -webkit-appearance: none; width: 100%; height: 48px; margin: 0; background: linear-gradient(90deg, var(--dye) var(--at, 50%), #dccbb8 0) center / 100% 10px no-repeat; cursor: grab; }
+.dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 48px; border: 5px solid #fff; border-radius: 50%; background: var(--dye); box-shadow: 0 4px 16px rgb(60 40 20 / .4); }
+.dial input::-moz-range-thumb { width: 38px; height: 38px; border: 5px solid #fff; border-radius: 50%; background: var(--dye); box-shadow: 0 4px 16px rgb(60 40 20 / .4); }
+.count { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 28px; align-items: center; }
+.count strong { display: block; min-width: 1.25em; font-size: clamp(76px, 11vw, 160px); font-weight: 300; line-height: 1; letter-spacing: -.05em; color: var(--dye); font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.chips li { padding: 9px 15px; border: 1px dashed #b9a48d; border-radius: 5px; color: var(--soft); line-height: 1.3; transition: background .35s, color .35s, border-color .35s, translate .35s; transition-delay: calc(var(--i) * 45ms); }
+.chips .on { border: 1px solid var(--dye); background: var(--dye); color: #fff; }
+.chips .on small { color: #fff; }
+
+/* 3 journey */
+.trip { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+.trip::before { content: ''; position: absolute; left: 12px; right: 0; top: 11px; height: 3px; background: linear-gradient(90deg, var(--dye), var(--line)); }
+.trip > li { position: relative; display: grid; gap: 12px; align-content: start; padding-top: 38px; }
+.trip > li::before { content: ''; position: absolute; top: 0; left: 0; width: 25px; height: 25px; border: 3px solid var(--dye); border-radius: 50%; background: #fff; transition: background .4s, scale .4s cubic-bezier(.3, 1.6, .5, 1); }
+.trip > .on::before { background: var(--dye); scale: 1.2; }
+.trip b { font-size: clamp(18px, 1.7vw, 23px); line-height: 1.2; }
+.trip ul { display: grid; gap: 8px; }
+.trip ul li { padding: 9px 12px; border: 1px dashed #b9a48d; border-radius: 5px; color: var(--soft); font-size: 16px; line-height: 1.35; transition: background .4s, color .4s; }
+.trip ul .on { border: 1px solid var(--dye); background: var(--dye); color: #fff; }
+.trip ul small { display: block; } .trip ul .on small { color: #fff; }
+
+/* 4 price list */
+.menu { width: min(100%, 860px); margin-inline: auto; padding: clamp(28px, 5vw, 64px); background: #fffdf9; box-shadow: 0 24px 60px -20px rgb(80 55 30 / .35), 0 0 0 1px var(--line); display: grid; gap: 34px; }
+.menu > h3 { margin: 0; text-align: center; font: 400 clamp(32px, 4.4vw, 50px)/1.1 Mynerve, cursive; color: var(--dye); }
+.dish { display: grid; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dish > span:first-child { display: flex; gap: 12px; align-items: baseline; font-weight: 600; font-size: clamp(21px, 2.6vw, 30px); line-height: 1.2; }
+.dish > span:first-child::after { content: ''; order: 1; flex: 1; min-width: 20px; border-bottom: 2px dotted #b9a48d; }
+.dish em { order: 2; font-style: normal; font-weight: 400; font-size: 16px; }
+.dish > span:nth-child(2) { line-height: 1.55; }
+.dish > span:nth-child(3) { font: 400 21px/1.3 Mynerve, cursive; color: var(--dye); }
+.dish[aria-pressed=true] > span:first-child { color: var(--dye); }
+.dish[aria-pressed=true] > span:first-child::before { content: ''; flex: none; width: 9px; height: 17px; margin-right: 4px; border: solid; border-width: 0 3px 3px 0; rotate: 42deg; }
+
+@media (max-width: 980px) {
+  .shelf { grid-template-columns: minmax(0, 1fr); }
+  .trip { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .trip::before { left: 11px; right: auto; top: 12px; bottom: 30px; width: 3px; height: auto; background: var(--line); }
+  .trip > li { padding: 0 0 0 44px; }
+  .trip ul { display: flex; flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  .count { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .chips li { padding: 7px 11px; font-size: 15px; }
+  .dish > span:first-child { flex-wrap: wrap; }
+  .pickers button { flex: 1 1 auto; padding-inline: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="top-note">
+  <h1>Τέσσερις τρόποι να φαίνονται τα πακέτα</h1>
+  <p>Τα ίδια τρία πακέτα και η ίδια «Εξατομίκευση», με άλλη παρουσίαση κάθε φορά. Πατήστε και σύρετε, όλα δουλεύουν. Το σάιτ δεν έχει αλλάξει.</p>
+  <nav class="jump" aria-label="Εκδοχές" style="display:flex"><a href="#i1">1. Μπουκάλια</a><a href="#i2">2. Ρυθμιστής</a><a href="#i3">3. Διαδρομή του πελάτη</a><a href="#i4">4. Τιμοκατάλογος</a></nav>
+</div>
+<section class="idea" id="i1">
+  <header><span class="no">1</span><h2>Μπουκάλια</h2><p><b>Αυτήν προτείνω.</b> Κάθε πακέτο γεμίζει το μπουκάλι λίγο ακόμη. Φαίνεται με μια ματιά ότι το μεγαλύτερο έχει μέσα του και τα μικρότερα.</p></header>
+  <div class="shelf"><div class="row" role="group" aria-label="Πακέτα"></div><div class="layers" aria-live="polite"></div></div>
+</section>
+<section class="idea" id="i2">
+  <header><span class="no">2</span><h2>Ρυθμιστής</h2><p>Ο επισκέπτης σύρει τη λαβή και οι δυνατότητες ανάβουν μία μία. Βλέπει ένα πακέτο τη φορά, με λίγο διάβασμα.</p></header>
+  <div class="dial"><div class="stops" aria-hidden="true"></div><input type="range" min="0" max="2" step="1" value="1" aria-label="Πακέτο">
+  <div class="count"><p aria-hidden="true"><strong></strong>δυνατότητες</p><ul class="chips"></ul></div></div>
+</section>
+<section class="idea" id="i3">
+  <header><span class="no">3</span><h2>Διαδρομή του πελάτη</h2><p>Τα πακέτα εξηγούνται από όσα ζει ο πελάτης σας, από τη στιγμή που σας βρίσκει ως την επόμενη επίσκεψη. Ανάβει ό,τι καλύπτει το πακέτο.</p></header>
+  <div class="pickers" role="group" aria-label="Πακέτα"></div><ol class="trip"></ol>
+</section>
+<section class="idea" id="i4">
+  <header><span class="no">4</span><h2>Τιμοκατάλογος</h2><p>Όπως ο κατάλογος θεραπειών στην υποδοχή. Η πιο ήσυχη εκδοχή: όλα γραμμένα, χωρίς να χρειάζεται να πατήσει κανείς.</p></header>
+  <div class="menu"><h3>Τα πακέτα μας</h3></div>
+</section>
+<script>
+{
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const PACKS = ['Φόρμα', 'Φόρμα + Σελίδα', 'Πλήρες']
+  const WHO = ['Για όσους θέλουν να αφήσουν τα χαρτιά.', 'Για όσους θέλουν και δική τους ιστοσελίδα.', 'Για όσους θέλουν όλη τη δουλειά σε ένα μέρος.']
+  const SOON = 'σε προετοιμασία'
+  // Name, the first package that has it, the moment of the visit, a note.
+  const ALL = [
+    ['Έτοιμη ψηφιακή φόρμα', 0, 2], ['Υπογραφή και QR', 0, 2], ['Λίστα και καρτέλα πελατών', 0, 3], ['Λογότυπο και χρώματά σας', 0, 2],
+    ['Εξατομικευμένη σελίδα', 1, 0], ['Αξιολογήσεις και follow', 1, 4],
+    ['Ημερολόγιο ραντεβού', 2, 1], ['Κράτηση με προπληρωμή', 2, 1, SOON], ['Newsletter', 2, 4], ['Φωτογραφίες πριν και μετά', 2, 3], ['Προσφορές', 2, 0], ['Ρόλοι προσωπικού', 2, 3],
+  ]
+  const MOMENTS = ['Σας βρίσκει', 'Κλείνει ώρα', 'Έρχεται', 'Τον φροντίζετε', 'Ξανάρχεται']
+  const COLORS = ['#dcc0a2', '#b08a67', '#6b5442']
+  const note = (f) => f[3] ? ` <small>${f[3]}</small>` : ''
+  // One sentence with what a package adds. Only its first word keeps a capital.
+  const sentence = (pack, low) => ALL.filter((f) => f[1] === pack).map((f, i) => (i || low ? f[0][0].toLowerCase() : f[0][0]) + f[0].slice(1) + (f[3] ? ` (${f[3]})` : '')).join(', ')
+  const $ = (q) => document.querySelector(q)
+  const all = (q) => [...document.querySelectorAll(q)]
+  const press = (list, pack) => list.forEach((b, i) => b.setAttribute('aria-pressed', String(i === pack)))
+
+  /* 1. The lowest layer is painted last, over the feet of the ones above it. */
+  const wave = 'q16-7 32 0t32 0 32 0 32 0 32 0V400H-20z'
+  $('.row').innerHTML = PACKS.map((name, p) => `<button type="button" class="flask"><svg viewBox="0 0 120 200" aria-hidden="true">
+    <clipPath id="g${p}"><path d="M46 62h28v10c18 4 28 14 28 32v76q0 14-14 14H32q-14 0-14-14v-76c0-18 10-28 28-32z"/></clipPath>
+    <path d="M50 34V16q0-12 10-12t10 12v18z" fill="#43342a"/><path d="M42 34h36v28H42z" fill="${COLORS[2]}"/>
+    <g clip-path="url(#g${p})"><path d="M0 60h120v140H0z" fill="#efe4d6"/><g class="pour up">${COLORS.slice(0, p + 1).map((c, i) => `<path d="M-20 ${156 - i * 38}${wave}" fill="${c}"/>`).reverse().join('')}</g><path d="M27 108q0-14 8-20v88q-8-2-8-10z" fill="#fff" opacity=".45"/></g>
+    <path d="M46 62h28v10c18 4 28 14 28 32v76q0 14-14 14H32q-14 0-14-14v-76c0-18 10-28 28-32z" fill="none" stroke="#a58b70" stroke-width="1.5"/></svg><span>${name}</span></button>`).join('')
+  function bottles(pack) {
+    press(all('.flask'), pack)
+    $('.layers').innerHTML = PACKS.map((name, p) => `<div class="layer${p > pack ? ' off' : ''}" style="--c:${COLORS[p]}"><i></i><b>${p ? `Το «${name}» προσθέτει` : 'Η «Φόρμα» έχει'}</b><p>${sentence(p, false)}.</p></div>`).reverse().join('')
+  }
+  all('.flask').forEach((b, p) => b.addEventListener('click', () => {
+    bottles(p)
+    const pour = b.querySelector('.pour')
+    if (!calm) pour.animate([{ transform: 'translateY(150px)' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.3, 1.1, .5, 1)' })
+  }))
+  bottles(1)
+  new IntersectionObserver(([seen], watch) => {
+    if (!seen.isIntersecting) return
+    watch.disconnect()
+    all('.pour').forEach((x, i) => setTimeout(() => x.classList.remove('up'), calm ? 0 : i * 280))
+  }, { threshold: .3 }).observe($('.row'))
+
+  /* 2 */
+  $('.stops').innerHTML = PACKS.map((x) => `<span>${x}</span>`).join('')
+  $('.chips').innerHTML = ALL.map((f) => `<li>${f[0]}${note(f)}</li>`).join('')
+  const range = $('.dial input')
+  let shown = 0
+  let counting = 0
+  function dial() {
+    const pack = Number(range.value)
+    range.style.setProperty('--at', `${pack * 50}%`)
+    range.setAttribute('aria-valuetext', PACKS[pack])
+    all('.stops span').forEach((x, i) => x.classList.toggle('on', i === pack))
+    let turn = 0
+    all('.chips li').forEach((li, i) => {
+      const on = ALL[i][1] <= pack
+      li.style.setProperty('--i', on !== li.classList.contains('on') ? turn++ : 0)
+      li.classList.toggle('on', on)
+    })
+    const goal = ALL.filter((f) => f[1] <= pack).length
+    clearInterval(counting)
+    if (calm) shown = goal
+    counting = setInterval(() => {
+      if (shown === goal) return clearInterval(counting)
+      shown += Math.sign(goal - shown)
+      $('.count strong').textContent = shown
+    }, 60)
+    $('.count strong').textContent = shown
+  }
+  range.addEventListener('input', dial)
+  dial()
+
+  /* 3 */
+  $('.pickers').innerHTML = PACKS.map((x) => `<button type="button">${x}</button>`).join('')
+  $('.trip').innerHTML = MOMENTS.map((name, m) => `<li><b>${name}</b><ul>${ALL.filter((f) => f[2] === m).map((f) => `<li data-from="${f[1]}">${f[0]}${note(f)}</li>`).join('')}</ul></li>`).join('')
+  function trip(pack) {
+    press(all('.pickers button'), pack)
+    all('.trip > li').forEach((stop, i) => {
+      stop.querySelectorAll('li').forEach((li) => { li.style.transitionDelay = calm ? '' : `${i * 110}ms`; li.classList.toggle('on', Number(li.dataset.from) <= pack) })
+      stop.classList.toggle('on', Boolean(stop.querySelector('ul .on')))
+    })
+  }
+  all('.pickers button').forEach((b, p) => b.addEventListener('click', () => trip(p)))
+  trip(1)
+
+  /* 4 */
+  const FIRST = ['', 'Όλα της «Φόρμας», και: ', 'Όλα του «Φόρμα + Σελίδα», και: ']
+  $('.menu').insertAdjacentHTML('beforeend', PACKS.map((name, p) => `<button type="button" class="dish"><span>${name}<em>Τιμή με προσφορά</em></span><span>${FIRST[p]}${sentence(p, p > 0)}.</span><span>${WHO[p]}</span></button>`).join(''))
+  all('.dish').forEach((b, p) => b.addEventListener('click', () => press(all('.dish'), p)))
+  press(all('.dish'), 1)
+
+  /* the same shining card under each */
+  all('.idea').forEach((idea) => {
+    idea.insertAdjacentHTML('beforeend', '<div class="best"><div class="in"><i class="sheen" aria-hidden="true"></i><div class="words"><h3>Εξατομίκευση</h3><p>Φτιάχνουμε αυτό που θέλετε εσείς, στα μέτρα του ινστιτούτου σας.</p></div><a class="btn" href="./#contact">Πείτε μας τι θέλετε</a></div></div>')
+    if (!calm) new IntersectionObserver(([seen]) => seen.target.classList.toggle('lit', seen.isIntersecting)).observe(idea.lastElementChild)
+  })
+}
+</script>
+</body>
+</html>
