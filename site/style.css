@@ -201,14 +201,26 @@ footer a { padding: 8px 0; }
 .serum { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 1.2s; }
 .serum.on { opacity: 1; }
 
-/* paper that is thrown away */
+/* paper that goes into the phone */
 .set > :is(.monitor, .phone) { translate: calc(var(--px, 0) * var(--far, 10px)) calc(var(--py, 0) * var(--far, 10px)); transition: translate .5s cubic-bezier(.2, .7, .2, 1); }
 .set .phone { --far: -14px; }
-.paper { position: absolute; left: calc(4% + var(--i) * 34px); top: calc(12% - var(--i) * 14px); width: min(370px, 74%); aspect-ratio: 1 / 1.32; padding: 26px 26px 0; background: #fffefa; color: #3b3a42; box-shadow: 0 14px 34px rgb(60 40 20 / .28); rotate: calc(var(--i) * 4deg - 5deg); cursor: grab; touch-action: pan-y; user-select: none; font-size: 14px; }
+.paper { position: absolute; z-index: 1; width: calc(29 * var(--u)); aspect-ratio: 210 / 280; border-radius: 1px; background: linear-gradient(178deg, transparent 49.6%, rgb(90 65 40 / .13) 50%, rgb(255 255 255 / .7) 50.6%, transparent 53%), linear-gradient(115deg, #fffdf8 40%, #f3ebdf); box-shadow: 0 1px 1px rgb(43 33 26 / .3), 0 calc(1.6 * var(--u)) calc(3.4 * var(--u)) rgb(43 33 26 / .38); cursor: grab; touch-action: pan-y; user-select: none; }
 .paper:active { cursor: grabbing; }
-.paper b { display: block; padding-bottom: 12px; border-bottom: 2px solid #3b3a42; font-size: 17px; }
-.paper svg { display: block; width: 100%; margin-top: 8px; overflow: visible; }
-.paper span { position: absolute; right: -14px; top: 58%; width: 128px; padding: 14px 12px; background: #ecd3b0; color: var(--ink); line-height: 1.3; rotate: 5deg; }
+.p0 { left: calc(70 * var(--u)); top: calc(22 * var(--u)); rotate: 8deg; }
+.p1 { left: calc(50 * var(--u)); top: calc(13 * var(--u)); rotate: -4deg; }
+.p2 { left: calc(33 * var(--u)); top: calc(25 * var(--u)); rotate: -9deg; }
+.paper svg { display: block; width: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.paper text { fill: var(--ink); font-family: Geologica, sans-serif; }
+.paper .title { font-size: 17px; font-weight: 600; }
+.paper .print { font-size: 9.5px; }
+.paper .small { font-size: 7.5px; }
+.paper .hand-ink { fill: #2c3a72; font: 15px Mynerve, cursive; }
+.paper .bar { stroke: var(--ink); stroke-width: 1.6; }
+.paper .rule { stroke: #cdbfae; }
+.paper .type { stroke: #cfc4b6; stroke-width: 3; }
+.paper .box { stroke: var(--soft); }
+.paper .pen { stroke: #2c3a72; stroke-width: 1.7; }
+.paper .stain { stroke: rgb(150 105 60 / .28); stroke-width: 3.5; }
 
 /* the form, told by the scroll */
 .js .story { height: 380vh; }
@@ -323,8 +335,6 @@ details[open]::details-content { height: auto; }
   .cal { aspect-ratio: auto; height: 340px; }
 }
 @media (max-width: 600px) {
-  .stage .paper { width: 250px; padding: 18px 18px 0; }
-  .paper span { width: 108px; font-size: 13px; padding: 10px; }
   .cal { height: 380px; }
   .slip { right: 0; }
   #why { display: none; }

@@ -111,54 +111,86 @@ void main(){
   }
   all('.serum').forEach(pour)
 
-  /* ---------- hero: throw the paper away ---------- */
+  /* ---------- hero: the paper forms go into the phone ---------- */
   const stage = document.querySelector('.stage')
   if (!calm) {
-    const scrawl = 'M4 30q8-22 14 0t14-4 16 3 12-8 18 9 22-6M4 74q10-18 18 0t20-3 14 2 22-6 16 6 30-2 14 0M4 118q6-16 14 0t20-6 12 6 26-4M4 162q12-20 20 0t16-4 24 4 18-6 28 4M4 206q10-14 18 0t26-4 18 4'
-    const sheets = [2, 1, 0].map((i) => {
+    const set = stage.querySelector('.set')
+    const phone = set.querySelector('.phone')
+    const label = (y, text) => `<text class="print" x="16" y="${y}">${text}</text><path class="rule" d="M16 ${y + 25}h178"/>`
+    const ask = (y, text, yes) => `<text class="print" x="16" y="${y}">${text}</text><path class="box" d="M142 ${y - 8}h10v10h-10zM170 ${y - 8}h10v10h-10z"/><path class="pen" d="M${yes ? 142 : 170} ${y - 5}l4 6 9-13"/>`
+    const FORMS = [
+      ['Συγκατάθεση', `<path class="type" d="M16 58h178M16 68h170M16 78h176M16 88h120M16 106h178M16 116h164M16 126h90"/><text class="print" x="16" y="160">Ημερομηνία</text><text class="hand-ink" x="84" y="160">24 Δεκ.</text><text class="print" x="16" y="200">Υπογραφή</text><path class="pen" d="M34 238c10-34 22-34 16-6-4 16-12 12-4-4 10-18 20-14 16 0-2 8 8 4 14-6 6-8 10 0 8 6 8 2 14-14 22-12 6 2-4 14 6 12 14-4 26-10 50-12"/><path class="rule" d="M16 248h178"/>`],
+      ['Ιστορικό υγείας', '<text class="small" x="140" y="53">Ναι</text><text class="small" x="167" y="53">Όχι</text>' + ask(68, 'Αλλεργίες', 1) + ask(92, 'Εγκυμοσύνη') + ask(118, 'Φάρμακα') + ask(144, 'Δερματικές παθήσεις') + ask(170, 'Βηματοδότης') + '<text class="print" x="16" y="200">Σημειώσεις</text><text class="hand-ink" x="18" y="222">ευαίσθητη στα αρώματα</text><path class="rule" d="M16 227h178M16 249h178"/><path class="stain" d="M150 214a27 27 0 1 0 28 12"/>'],
+      ['Νέος πελάτης', label(62, 'Ονοματεπώνυμο') + '<text class="hand-ink" x="20" y="83">Δανάη Σαββίδη</text>' + label(106, 'Τηλέφωνο') + '<path class="pen" d="M20 126c2-12 10-10 6 0s-8 4-1-4m14-8c-6 4-8 14 0 14s6-10-2-7m16-7h9l-6 14m16-14c-8 0-7 14 0 14s8-14 0-14m14 1c8-2 6 6 0 6 8 0 6 9-2 7m20-14l-8 9h11m-4-5v10"/>' + label(150, 'Θεραπεία') + '<text class="hand-ink" x="20" y="171">Καθαρισμός προσώπου</text>' + label(194, 'Πώς μας βρήκατε') + '<text class="hand-ink" x="20" y="215">από μια φίλη</text>'],
+    ]
+    const sheets = FORMS.map(([title, inside], i) => {
       const paper = document.createElement('div')
-      paper.className = 'paper'
+      paper.className = `paper p${i}`
       paper.setAttribute('aria-hidden', 'true')
-      paper.style.setProperty('--i', i)
-      paper.innerHTML = `<b>Έντυπο νέου πελάτη</b><svg viewBox="0 0 280 260" fill="none"><path d="M0 40h280M0 84h280M0 128h280M0 172h280M0 216h280" stroke="#c9c7cf"/><path d="${scrawl}" stroke="#2b3a8c" stroke-width="2" stroke-linecap="round"/></svg>${i ? '' : '<span>Πιάστε το χαρτί και πετάξτε το</span>'}`
-      stage.append(paper)
+      paper.innerHTML = `<svg viewBox="0 0 210 280"><text class="title" x="16" y="32">${title}</text><path class="bar" d="M16 41h178"/>${inside}</svg>`
+      set.append(paper)
       return paper
     })
     stage.classList.add('covered')
     let timer = 0
-    function toss(paper, x, y) {
+    let held = 0
+    function leave(paper) {
       sheets.splice(sheets.indexOf(paper), 1)
-      // The notes behind the paper are written when the last sheet leaves.
-      if (!sheets.length) setTimeout(() => stage.classList.remove('covered'), 350)
       paper.style.pointerEvents = 'none'
       const from = getComputedStyle(paper).translate
-      const move = paper.animate([
-        { translate: from === 'none' ? '0 0' : from, transform: 'none', opacity: 1 },
-        { translate: `${x}px ${y}px`, transform: `rotate(${x / 9}deg) rotateX(50deg)`, opacity: 1, offset: .85 },
-        { translate: `${x * 1.1}px ${y * 1.15}px`, transform: `rotate(${x / 8}deg) rotateX(60deg)`, opacity: 0 },
-      ], { duration: 900, easing: 'cubic-bezier(.3, .1, .6, 1)', fill: 'forwards' })
-      move.onfinish = () => paper.remove()
+      return from === 'none' ? [0, 0] : [...from.split(' ').map(parseFloat), 0].slice(0, 2)
+    }
+    // The notes are written when the last sheet has left.
+    const gone = (paper) => {
+      paper.remove()
+      if (!set.querySelector('.paper')) stage.classList.remove('covered')
+    }
+    /** The sheet shrinks in an arc into the screen of the phone, and the phone takes it in. */
+    function scan(paper) {
+      const [x, y] = leave(paper)
+      const [a, b] = [phone, paper].map((el) => [el.offsetLeft + el.offsetWidth / 2, el.offsetTop + el.offsetHeight / 2])
+      const [dx, dy] = [a[0] - b[0], a[1] - b[1]]
+      paper.style.zIndex = 5
+      const turn = (deg, size) => `rotate(${deg}deg) scale(${size})`
+      paper.animate([
+        { translate: `${x}px ${y}px`, transform: turn(0, 1), opacity: 1, easing: 'cubic-bezier(.3, 0, .6, .7)' },
+        { translate: `${x + (dx - x) * .35}px ${Math.min(y, 0) - set.offsetWidth * .07}px`, transform: turn(-7, .8), opacity: 1, offset: .42, easing: 'cubic-bezier(.4, .2, .8, .7)' },
+        { translate: `${dx}px ${dy}px`, transform: turn(4, .14), opacity: .9, offset: .97 },
+        { translate: `${dx}px ${dy}px`, transform: turn(4, .1), opacity: 0 },
+      ], { duration: 850, fill: 'forwards' }).onfinish = () => {
+        gone(paper)
+        phone.animate([{ transform: 'none', filter: 'none' }, { transform: 'scale(1.045)', filter: 'brightness(1.12)', offset: .3 }, { transform: 'none', filter: 'none' }], { duration: 380, easing: 'ease-out' })
+      }
+    }
+    function toss(paper, vx, vy) {
+      const [x, y] = leave(paper)
+      const far = Math.max(900, innerWidth * .8)
+      paper.style.zIndex = 5
+      paper.animate([
+        { translate: `${x}px ${y}px`, transform: 'none', opacity: 1 },
+        { translate: `${x + vx * far}px ${y + vy * far}px`, transform: `rotate(${vx * 110}deg) rotateX(50deg)`, opacity: 0 },
+      ], { duration: 800, easing: 'cubic-bezier(.2, .5, .6, 1)', fill: 'forwards' }).onfinish = () => gone(paper)
     }
     const next = (wait) => {
       clearTimeout(timer)
       timer = setTimeout(() => {
-        const paper = sheets.at(-1)
-        if (!paper) return
-        toss(paper, sheets.length % 2 ? 900 : -700, -420)
-        next(420)
+        if (held || !sheets.length) return
+        scan(sheets.at(-1))
+        next(330)
       }, wait)
     }
-    // Whoever does nothing sees the desk clear itself.
     const clear = new IntersectionObserver(([x]) => {
       if (!x.isIntersecting) return
       clear.disconnect()
-      next(2800)
+      next(1300)
     }, { threshold: .4 })
     clear.observe(stage)
-    all('.paper').forEach((paper) => paper.addEventListener('pointerdown', (e) => {
-      if (paper !== sheets.at(-1)) return
-      clearTimeout(timer)
+    // Any sheet can also be taken by hand: a throw sends it away, a tap sends it to the phone.
+    sheets.slice().forEach((paper) => paper.addEventListener('pointerdown', (e) => {
+      if (e.button || held) return
+      held = 1
       paper.setPointerCapture(e.pointerId)
+      paper.style.zIndex = 5
       const start = [e.clientX, e.clientY]
       let track = [[e.clientX, e.clientY, e.timeStamp]]
       const move = (m) => {
@@ -166,17 +198,17 @@ void main(){
         paper.style.translate = `${m.clientX - start[0]}px ${m.clientY - start[1]}px`
       }
       const end = () => {
+        held = 0
         paper.removeEventListener('pointermove', move)
         const [a, b] = [track[0], track.at(-1)]
         const time = Math.max(16, b[2] - a[2])
         const [dx, dy] = [b[0] - start[0], b[1] - start[1]]
-        let [vx, vy] = [(b[0] - a[0]) / time, (b[1] - a[1]) / time]
+        const [vx, vy] = [(b[0] - a[0]) / time, (b[1] - a[1]) / time]
         const speed = Math.hypot(vx, vy)
-        if (speed < .25 && Math.hypot(dx, dy) < 40) [vx, vy] = [1, -.5]
-        else if (speed < .25) [vx, vy] = [dx, dy]
-        const size = Math.hypot(vx, vy) || 1
-        toss(paper, dx + vx / size * 900, dy + vy / size * 900)
-        next(2600)
+        if (speed > .25) toss(paper, vx / speed, vy / speed)
+        else if (Math.hypot(dx, dy) > 60) toss(paper, dx / Math.hypot(dx, dy), dy / Math.hypot(dx, dy))
+        else scan(paper)
+        next(1500)
       }
       paper.addEventListener('pointermove', move)
       paper.addEventListener('pointerup', end, { once: true })
