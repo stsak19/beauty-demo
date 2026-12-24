@@ -53,7 +53,7 @@ nav a:hover { text-decoration: underline; }
 .part { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 110px); align-items: center; padding: clamp(56px, 8vw, 120px) var(--gut); }
 .page { grid-template-columns: 7fr 5fr; overflow: clip; background: var(--tint); }
 /* Three glimpses of the page, never the whole of it. */
-.deck { position: relative; aspect-ratio: 1200 / 760; }
+.deck { position: relative; aspect-ratio: 960 / 690; }
 .deck img { position: absolute; left: 0; bottom: 0; width: 92%; border-radius: 10px; box-shadow: 0 14px 40px rgb(60 40 20 / .2); transform-origin: 20% 100%; cursor: pointer; transition: translate .7s cubic-bezier(.2, .8, .2, 1), rotate .7s cubic-bezier(.2, .8, .2, 1), scale .7s cubic-bezier(.2, .8, .2, 1); }
 .deck .front { z-index: 3; }
 .deck img:not(.front) { z-index: 1; translate: 10% -13%; rotate: 5deg; scale: .92; }
