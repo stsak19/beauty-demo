@@ -281,7 +281,9 @@ footer a { padding: 8px 0; }
 /* the package the reader points at fills the bottle */
 .stage-b { position: sticky; top: 24px; order: 1; align-self: start; min-height: min(640px, 100vh - 48px); display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 14px; overflow: hidden; padding: 28px 16px 0; border-radius: 12px; background: radial-gradient(circle at 38% 34%, #fffaf2, #f1e3d2 48%, #d9c3aa); }
 html:not(.js) .stage-b { display: none; }
-#shown { min-height: 2.4em; display: grid; place-items: center; font-size: clamp(20px, 1.9vw, 26px); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; text-align: center; text-wrap: balance; }
+.says { display: grid; gap: 10px; justify-items: center; text-align: center; }
+#cheer { min-height: 2.3em; color: #7a4a1e; font: 400 clamp(25px, 2.3vw, 32px)/1.15 Mynerve, 'Segoe Print', cursive; rotate: -4deg; text-wrap: balance; }
+#shown { min-height: 1.2em; display: grid; place-items: center; font-size: clamp(20px, 1.9vw, 26px); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; text-align: center; text-wrap: balance; }
 .bottle { align-self: end; display: block; width: min(100%, 270px); }
 .bulb { transform-box: fill-box; transform-origin: 50% 100%; }
 .glow { opacity: calc(var(--full, 0) * .85); }
@@ -360,14 +362,17 @@ details[open]::details-content { height: auto; }
 @media (max-width: 1100px) {
   .shop { grid-template-columns: minmax(0, 1fr) 200px; }
   #matrix tr > :not(:first-child) { padding: 0 6px; }
+  #cheer { font-size: 20px; }
   #matrix .btn { padding-inline: 4px; font-size: 14px; }
 }
 @media (min-width: 601px) and (max-width: 1180px) {
 }
 @media (max-width: 760px) {
   .shop { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .stage-b { z-index: 2; top: 8px; order: 0; min-height: 0; position: sticky; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; justify-items: start; padding: 10px 24px 0; box-shadow: 0 10px 18px -10px rgb(60 40 20 / .35); }
-  #shown { justify-items: start; font-size: 25px; text-align: left; }
+  .stage-b { z-index: 2; top: 8px; order: 0; min-height: 0; position: sticky; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; justify-items: start; padding: 10px 18px 0; box-shadow: 0 10px 18px -10px rgb(60 40 20 / .35); }
+  .says { gap: 8px; justify-items: start; text-align: left; }
+  #shown { justify-items: start; font-size: 22px; text-align: left; }
+  #cheer { font-size: clamp(17px, 5.1vw, 30px); rotate: -3deg; transform-origin: 0 50%; }
   .bottle { width: 104px; }
   #matrix { display: block; }
   #matrix :is(thead, tbody) { display: table; width: 100%; table-layout: fixed; }

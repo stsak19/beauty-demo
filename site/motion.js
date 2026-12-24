@@ -856,6 +856,13 @@ void main(){
   }
   const matrix = $('matrix')
   const names = all('thead th', matrix).map((x) => x.textContent)
+  // A handwritten word on the bottle for each package, written in from the left.
+  const CHEERS = ['Ωραία αρχή! Έχει κι άλλο.', 'Όσο περισσότερα, τόσο καλύτερα!', 'Γεμάτο ως πάνω!']
+  const cheer = (text) => {
+    $('cheer').textContent = text
+    if (!calm) $('cheer').animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], { duration: 800, delay: 150, fill: 'backwards', easing: 'ease-out' })
+  }
+  cheer('Γεμίστε το!')
   $('shown').textContent = matchMedia('(hover: none)').matches ? 'Πατήστε ένα πακέτο' : 'Δείξτε ένα πακέτο'
   /** The package under the mouse, the finger or the focus. */
   function show(e) {
@@ -864,6 +871,7 @@ void main(){
     chosen = pack
     matrix.dataset.show = pack
     $('shown').textContent = names[pack]
+    cheer(CHEERS[pack])
     if (!calm) $('shown').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
     fill()
   }
