@@ -806,13 +806,12 @@ void main(){
   }
 
   /* ---------- packages ---------- */
-  // The bottle is nearly empty until a package is chosen. Then it goes to the level of that package and stays there.
+  // The bottle is nearly empty until the reader points at a package. Then it goes to the level of that one and stays there.
   const bottle = document.querySelector('.bottle')
   const EMPTY = 294
-  const LEVELS = [259, 209, 162, 162]
+  const LEVELS = [259, 209, 162]
   const goal = (pack) => LEVELS[pack] ?? EMPTY
   let chosen = -1
-  let poured = false
   let level = EMPTY
   let speed = 0
   let slosh = 0
@@ -822,7 +821,7 @@ void main(){
   function flow(now) {
     const step = Math.min(.032, (now - clock) / 1000)
     clock = now
-    const target = poured ? goal(chosen) : EMPTY
+    const target = goal(chosen)
     if (calm) [level, speed] = [target, 0]
     speed += ((target - level) * 15 - speed * 5.4) * step
     level += speed * step
@@ -851,34 +850,29 @@ void main(){
     pouring = requestAnimationFrame(flow)
   }
   function fill() {
-    all('.marks path').forEach((mark, i) => mark.classList.toggle('on', i === Math.min(2, chosen)))
+    all('.marks path').forEach((mark, i) => mark.classList.toggle('on', i === chosen))
     if (!calm && goal(chosen) < level - 5) bottle.querySelector('.bulb').animate({ transform: ['none', 'scale(.74, .88)', 'none', 'scale(.8, .92)', 'none'] }, { duration: 1100, easing: 'ease-in-out' })
     wake()
   }
-  addEventListener('pack', (e) => {
-    const changed = e.detail.pack !== chosen
-    chosen = e.detail.pack
-    if (poured) fill()
-    if (changed && !calm) for (const id of ['pick', 'shown']) $(id).animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
-  })
-  wake() // draws the little that is in it
-  new IntersectionObserver(([seen], watch) => {
-    if (!seen.isIntersecting) return
-    watch.disconnect()
-    poured = true
+  const matrix = $('matrix')
+  const names = all('thead th', matrix).map((x) => x.textContent)
+  $('shown').textContent = matchMedia('(hover: none)').matches ? 'Πατήστε ένα πακέτο' : 'Δείξτε ένα πακέτο'
+  /** The package under the mouse, the finger or the focus. */
+  function show(e) {
+    const pack = (e.target.closest('td, th')?.cellIndex ?? 0) - 1
+    if (pack < 0 || pack === chosen) return
+    chosen = pack
+    matrix.dataset.show = pack
+    $('shown').textContent = names[pack]
+    if (!calm) $('shown').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
     fill()
-  }, { threshold: .4 }).observe(bottle)
-  // The packages rise one after the other, each a step above the last.
-  if (!calm) {
-    const steps = all('.step')
-    new IntersectionObserver(([seen], watch) => {
-      if (!seen.isIntersecting) return
-      watch.disconnect()
-      steps.forEach((step, i) => step.animate([{ translate: '0 70px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 620, delay: i * 170, easing: 'cubic-bezier(.2, 1.2, .4, 1)', fill: 'backwards' }))
-    }, { threshold: .15 }).observe(document.querySelector('.steps'))
   }
+  matrix.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(e) })
+  matrix.addEventListener('click', show)
+  matrix.addEventListener('focusin', show)
+  wake() // draws the little that is in it
 
-  /* ---------- the full package shines ---------- */
+  /* ---------- the made-to-measure card shines ---------- */
   {
     const best = $('best')
     const canvas = best.querySelector('canvas')
@@ -970,16 +964,5 @@ void main(){
       })
       best.addEventListener('pointerleave', () => { best.style.transform = '' })
     }
-    let was = null
-    addEventListener('pack', (e) => {
-      const { pack } = e.detail
-      best.classList.toggle('chosen', pack === 3)
-      if (was !== null && was !== 3 && pack === 3) {
-        const b = best.querySelector('.btn').getBoundingClientRect()
-        const r = canvas.getBoundingClientRect()
-        burst(b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top, 70)
-      }
-      was = pack
-    })
   }
 }
