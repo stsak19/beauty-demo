@@ -23,85 +23,44 @@
     $('reach').append(i ? ', ' : '', a)
   })
 
-  /* packages: 2 = included, 1 = add-on, 0 = not offered */
+  /* packages: each one holds everything of the one before it. `extras` are the add-ons it can take. */
   const PACKS = [
-    { name: 'Φόρμα', price: site.prices.form },
-    { name: 'Φόρμα + Σελίδα', price: site.prices.page },
-    { name: 'Ραντεβού + Πληρωμές', price: site.prices.booking },
-    { name: 'Πλήρες', price: site.prices.full },
+    { name: 'Φόρμα', price: site.prices.form, extras: ['reviews', 'newsletter', 'photos'] },
+    { name: 'Φόρμα + Σελίδα', price: site.prices.page, extras: ['newsletter', 'photos'] },
+    { name: 'Ραντεβού + Πληρωμές', price: site.prices.booking, extras: ['newsletter', 'photos'], note: 'Οι πληρωμές ετοιμάζονται.' },
+    { name: 'Πλήρες', price: site.prices.full, extras: [], note: 'Στα μέτρα σας. Οι πληρωμές ετοιμάζονται.' },
   ]
-  const FEATURES = [
-    { name: 'Έτοιμη ψηφιακή φόρμα', note: 'με υπογραφή και QR', in: [2, 2, 2, 2] },
-    { name: 'Λίστα και καρτέλα πελατών', in: [2, 2, 2, 2] },
-    { name: 'Λογότυπο και χρώματά σας', in: [2, 2, 2, 2] },
-    { key: 'page', name: 'Εξατομικευμένη σελίδα', note: 'τη φτιάχνουμε για εσάς, με τις θεραπείες σας', in: [0, 2, 0, 2] },
-    { key: 'reviews', name: 'Αξιολογήσεις και follow', in: [1, 2, 1, 2] },
-    { key: 'calendar', name: 'Ημερολόγιο ραντεβού', in: [0, 1, 2, 2] },
-    { key: 'payments', name: 'Πληρωμές', note: 'κράτηση με προπληρωμή, σε προετοιμασία', in: [0, 1, 2, 1] },
-    { key: 'newsletter', name: 'Newsletter', note: 'email με νέα και προσφορές σε όσους είπαν ναι', in: [1, 1, 1, 2] },
-    { key: 'photos', name: 'Φωτογραφίες πριν και μετά', in: [1, 1, 1, 2] },
-    { key: 'roles', name: 'Ρόλοι προσωπικού', card: true, in: [0, 0, 0, 2] },
-    { key: 'offers', name: 'Προσφορές', card: true, in: [0, 0, 0, 2] },
-    { key: 'own', name: 'Κάτι δικό σας', card: true, in: [0, 0, 0, 2] },
-  ]
-  const FULL = 3 // Has its own card under the table, with the features marked `card`.
-  const CHOICES = FEATURES.filter((f) => f.key)
-  const PAYMENTS = FEATURES.find((f) => f.key === 'payments')
-  const TICK = '<svg viewBox="0 0 20 20" role="img" aria-label="Περιλαμβάνεται"><path d="M3 10.5l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'
-  const CELL = ['<span aria-label="Δεν προσφέρεται">–</span>', '<span class="addon">πρόσθετο</span>', TICK]
-  $('matrix').tBodies[0].innerHTML = FEATURES.filter((f) => !f.card).map((f) => {
-    const text = `<span>${f.name}${f.note ? `<small>${f.note}</small>` : ''}</span>`
-    const head = f.key ? `<label><input type="checkbox" id="need-${f.key}">${text}</label>` : `<div><span class="always" aria-hidden="true">${TICK}</span>${text}</div>`
-    return `<tr><th scope="row">${head}</th>${f.in.map((x) => `<td>${CELL[x]}</td>`).join('')}</tr>`
-  }).join('')
+  const FULL = 3
+  const EXTRAS = { reviews: 'αξιολογήσεις και follow', newsletter: 'newsletter', photos: 'φωτογραφίες πριν και μετά' }
+  const saved = Number(keep.read('pack') ?? 1)
+  let pack = PACKS[saved] ? saved : 1
+  for (const key of (keep.read('extras') ?? '').split(',')) if (EXTRAS[key]) $(`need-${key}`).checked = true
 
-  const quote = (list) => list.map((f) => f.name.toLowerCase()).join(', ')
-  function choose(needs) {
-    const fits = PACKS.map((_, pack) => ({
-      pack,
-      extras: needs.filter((f) => f.in[pack] === 1),
-      free: CHOICES.filter((f) => f.in[pack] === 2 && !needs.includes(f)),
-    })).filter(({ pack }) => needs.every((f) => f.in[pack] > 0))
-    // The closest package has the fewest add-ons and the fewest things nobody asked for. In a tie, the smaller one.
-    const off = (x) => x.extras.length + x.free.length
-    return fits.reduce((best, x) => (off(x) < off(best) ? x : best))
-  }
-  function letter({ pack, extras }) {
-    const own = $('need-own').checked ? 'Θέλω να φτιάξουμε και: \n\n' : ''
-    return `Καλησπέρα,\n\nμε ενδιαφέρει το πακέτο «${PACKS[pack].name}»${extras.length ? ` με πρόσθετα: ${quote(extras)}` : ''}. Θα ήθελα μια προσφορά.\n\n${own}Ινστιτούτο: \nΌνομα: \nΤηλέφωνο: `
-  }
   let edited = false
-  let found
-  function count() {
-    const needs = CHOICES.filter((f) => $(`need-${f.key}`).checked)
-    found = choose(needs)
-    const { pack, extras, free } = found
-    $('matrix').dataset.pick = pack
-    document.querySelectorAll('[data-pack]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pack) === pack)))
-    $('pick').textContent = PACKS[pack].name
-const soon = PAYMENTS.in[pack] === 2 || needs.includes(PAYMENTS)
-    $('extra').textContent = [pack === FULL && 'Στα μέτρα σας.', extras.length && `Με πρόσθετα: ${quote(extras)}.`, soon && 'Οι πληρωμές ετοιμάζονται.'].filter(Boolean).join(' ')
-    $('why').textContent = free.length ? `Περιλαμβάνει και: ${quote(free)}.` : ''
-    $('price').textContent = PACKS[pack].price ? `${PACKS[pack].price}${extras.length ? ', συν τα πρόσθετα' : ''}` : 'Τιμή με προσφορά'
-    dispatchEvent(new CustomEvent('pack', { detail: { pack, level: 3 + needs.length } }))
-    keep.write('needs', needs.map((f) => f.key).join())
-    if (!edited) $('message').value = letter(found)
+  function letter(extras) {
+    const own = pack === FULL ? 'Θέλω να φτιάξουμε και: \n\n' : ''
+    return `Καλησπέρα,\n\nμε ενδιαφέρει το πακέτο «${PACKS[pack].name}»${extras.length ? ` με πρόσθετα: ${extras.join(', ')}` : ''}. Θα ήθελα μια προσφορά.\n\n${own}Ινστιτούτο: \nΌνομα: \nΤηλέφωνο: `
   }
-  const mark = (keys) => CHOICES.forEach((f) => { $(`need-${f.key}`).checked = keys.includes(f.key) })
-  mark((keep.read('needs') ?? 'page,reviews').split(','))
-  let asked = false
-  $('packages').addEventListener('change', (e) => {
-    // Payment comes before the booking, so payments need the calendar.
-    if (e.target.id === 'need-payments') asked = e.target.checked
-    if (e.target.id === 'need-payments' && e.target.checked) $('need-calendar').checked = true
-    if (e.target.id === 'need-calendar' && !e.target.checked) asked = $('need-payments').checked = false
-    count()
-  })
+  function count() {
+    const { name, price, note = '', extras: offered } = PACKS[pack]
+    const ticked = Object.keys(EXTRAS).filter((key) => $(`need-${key}`).checked)
+    // A tick stays when its package already includes it, and counts again if the reader steps down.
+    const extras = ticked.filter((key) => offered.includes(key)).map((key) => EXTRAS[key])
+    for (const key in EXTRAS) $(`need-${key}`).parentElement.hidden = !offered.includes(key)
+    $('extras').hidden = !offered.length
+    document.querySelectorAll('[data-pack]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pack) === pack)))
+    $('pick').textContent = name
+    $('extra').textContent = [extras.length && `Με πρόσθετα: ${extras.join(', ')}.`, note].filter(Boolean).join(' ')
+    $('why').textContent = ['newsletter', 'photos'].every((key) => ticked.includes(key)) && pack !== FULL ? 'Το «Πλήρες» τα έχει ήδη, μαζί με προσφορές και ρόλους προσωπικού.' : ''
+    $('price').textContent = price ? `${price}${extras.length ? ', συν τα πρόσθετα' : ''}` : 'Τιμή με προσφορά'
+    dispatchEvent(new CustomEvent('pack', { detail: { pack, level: [4, 6, 8, 12][pack] + extras.length } }))
+    keep.write('pack', pack)
+    keep.write('extras', ticked.join())
+    if (!edited) $('message').value = letter(extras)
+  }
+  $('extras').addEventListener('change', count)
   document.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => {
-    const pack = Number(b.dataset.pack)
-    // Payments that were ticked by hand stay wherever they are an add-on, together with the calendar they need.
-    const pays = asked && PAYMENTS.in[pack] === 1
-    mark(CHOICES.filter((f) => f.in[pack] === 2 || (pays && ['payments', 'calendar'].includes(f.key))).map((f) => f.key))
+    pack = Number(b.dataset.pack)
     count()
   }))
 

@@ -889,27 +889,14 @@ void main(){
 
   /* ---------- packages ---------- */
   const bottle = document.querySelector('.bottle')
-  const glide = document.querySelector('.glide')
   let chosen = { pack: 1, level: 5 }
   let resting = 0
-  function slide() {
-    // The full package has its own card, so no column is marked.
-    glide.style.opacity = chosen.pack === 3 ? 0 : 1
-    if (chosen.pack === 3) return
-    const head = document.querySelector(`[data-pack="${chosen.pack}"]`).parentElement
-    const table = $('matrix')
-    glide.style.width = `${head.offsetWidth}px`
-    glide.style.height = `${table.offsetHeight}px`
-    glide.style.translate = `${head.offsetLeft}px 0`
-    glide.style.setProperty('--head', `${head.offsetHeight}px`)
-  }
   function refill(e) {
     const { pack, level } = e.detail
     const more = level > chosen.level
     const changed = pack !== chosen.pack
     chosen = { pack, level }
     bottle.style.setProperty('--level', `${196 - level / 12 * 118}px`)
-    slide()
     if (calm) return
     bottle.classList.add('stir')
     clearTimeout(resting)
@@ -918,7 +905,15 @@ void main(){
     if (changed) $('pick').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
   }
   addEventListener('pack', refill)
-  new ResizeObserver(slide).observe($('matrix'))
+  // The packages rise one after the other, each a step above the last.
+  if (!calm) {
+    const steps = all('.step')
+    new IntersectionObserver(([seen], watch) => {
+      if (!seen.isIntersecting) return
+      watch.disconnect()
+      steps.forEach((step, i) => step.animate([{ translate: '0 70px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 620, delay: i * 170, easing: 'cubic-bezier(.2, 1.2, .4, 1)', fill: 'backwards' }))
+    }, { threshold: .15 }).observe(document.querySelector('.steps'))
+  }
 
   /* ---------- the full package shines ---------- */
   {
