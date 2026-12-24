@@ -893,6 +893,9 @@ void main(){
   let chosen = { pack: 1, level: 5 }
   let resting = 0
   function slide() {
+    // The full package has its own card, so no column is marked.
+    glide.style.opacity = chosen.pack === 3 ? 0 : 1
+    if (chosen.pack === 3) return
     const head = document.querySelector(`[data-pack="${chosen.pack}"]`).parentElement
     const table = $('matrix')
     glide.style.width = `${head.offsetWidth}px`
@@ -905,15 +908,120 @@ void main(){
     const more = level > chosen.level
     const changed = pack !== chosen.pack
     chosen = { pack, level }
-    bottle.style.setProperty('--level', `${196 - level / 11 * 118}px`)
+    bottle.style.setProperty('--level', `${196 - level / 12 * 118}px`)
     slide()
     if (calm) return
     bottle.classList.add('stir')
     clearTimeout(resting)
     resting = setTimeout(() => bottle.classList.remove('stir'), 3200)
-    if (more) bottle.querySelector('.drip').animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${130 - level / 11 * 118}px)` }], { duration: 380, easing: 'ease-in' })
+    if (more) bottle.querySelector('.drip').animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${130 - level / 12 * 118}px)` }], { duration: 380, easing: 'ease-in' })
     if (changed) $('pick').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
   }
   addEventListener('pack', refill)
   new ResizeObserver(slide).observe($('matrix'))
+
+  /* ---------- the full package shines ---------- */
+  {
+    const best = $('best')
+    const canvas = best.querySelector('canvas')
+    const pen = canvas.getContext('2d')
+    const between = (a, b) => a + Math.random() * (b - a)
+    let w = 0
+    let h = 0
+    let dust = []
+    let sparks = []
+    let frame = 0
+    let last = 0
+    function star(x, y, r, light, turn = 0) {
+      pen.save()
+      pen.translate(x, y)
+      pen.rotate(turn)
+      pen.globalAlpha = light
+      pen.beginPath()
+      pen.moveTo(0, -r)
+      for (const [cx, cy, ex, ey] of [[1, -1, r, 0], [1, 1, 0, r], [-1, 1, -r, 0], [-1, -1, 0, -r]]) pen.quadraticCurveTo(cx * r * .1, cy * r * .1, ex, ey)
+      pen.fill()
+      pen.restore()
+    }
+    const mote = () => ({ x: between(0, w), y: between(0, h), r: between(1.5, Math.random() < .25 ? 18 : 6), up: between(4, 16), beat: between(.6, 1.7), at: between(0, 7) })
+    function draw(now) {
+      const step = Math.min(.05, (now - last) / 1000)
+      last = now
+      pen.clearRect(0, 0, w, h)
+      pen.fillStyle = '#ffe9c2'
+      for (const m of dust) {
+        m.y -= m.up * step
+        if (m.y < -14) Object.assign(m, mote(), { y: h + 14 })
+        const light = Math.max(0, Math.sin(now / 1000 * m.beat + m.at)) ** 3
+        star(m.x, m.y, m.r * (.5 + light / 2), light * .85)
+      }
+      sparks = sparks.filter((s) => (s.life -= step) > 0)
+      for (const s of sparks) {
+        s.vy += 160 * step
+        s.x += s.vx * step
+        s.y += s.vy * step
+        star(s.x, s.y, s.r, Math.min(1, s.life * 1.6), s.life * 3)
+      }
+    }
+    function run(now) {
+      draw(now)
+      frame = requestAnimationFrame(run)
+    }
+    function burst(x, y, many) {
+      if (calm) return
+      for (let i = 0; i < many; i++) {
+        const way = between(0, Math.PI * 2)
+        const speed = between(60, 420)
+        sparks.push({ x, y, vx: Math.cos(way) * speed, vy: Math.sin(way) * speed - 90, r: between(3, 12), life: between(.6, 1.6) })
+      }
+    }
+    new ResizeObserver(() => {
+      const sharp = Math.min(2, devicePixelRatio)
+      w = canvas.offsetWidth
+      h = canvas.offsetHeight
+      canvas.width = w * sharp
+      canvas.height = h * sharp
+      pen.scale(sharp, sharp)
+      dust = Array.from({ length: w < 600 ? 34 : 64 }, mote)
+      if (calm) draw(0)
+    }).observe(canvas)
+    if (!calm) {
+      // It moves only while it is in sight, and greets the reader once.
+      let greeted = false
+      new IntersectionObserver(([seen]) => {
+        best.classList.toggle('lit', seen.isIntersecting)
+        cancelAnimationFrame(frame)
+        if (seen.isIntersecting) frame = requestAnimationFrame(run)
+      }).observe(best)
+      new IntersectionObserver(([seen], watch) => {
+        if (!seen.isIntersecting || greeted) return
+        greeted = true
+        watch.disconnect()
+        burst(w / 2, h / 2, 60)
+      }, { threshold: .5 }).observe(best)
+      // The light and the card lean towards the hand.
+      const box = best.querySelector('.in')
+      best.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return
+        const r = best.getBoundingClientRect()
+        const x = clamp((e.clientX - r.left) / r.width)
+        const y = clamp((e.clientY - r.top) / r.height)
+        box.style.setProperty('--x', `${x * 100}%`)
+        box.style.setProperty('--y', `${y * 100}%`)
+        best.style.transform = `perspective(1400px) rotateX(${(.5 - y) * 5}deg) rotateY(${(x - .5) * 4}deg)`
+      })
+      best.addEventListener('pointerleave', () => { best.style.transform = '' })
+    }
+    let was = null
+    addEventListener('pack', (e) => {
+      const { pack } = e.detail
+      best.classList.toggle('chosen', pack === 3)
+      if (was !== null && was !== 3 && pack === 3) {
+        const b = best.querySelector('button').getBoundingClientRect()
+        const r = canvas.getBoundingClientRect()
+        burst(b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top, 70)
+      }
+      was = pack
+    })
+  }
 }

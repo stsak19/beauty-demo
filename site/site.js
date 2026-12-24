@@ -40,14 +40,16 @@
     { key: 'payments', name: 'Πληρωμές', note: 'κράτηση με προπληρωμή, σε προετοιμασία', in: [0, 1, 2, 1] },
     { key: 'newsletter', name: 'Newsletter', note: 'email με νέα και προσφορές σε όσους είπαν ναι', in: [1, 1, 1, 2] },
     { key: 'photos', name: 'Φωτογραφίες πριν και μετά', in: [1, 1, 1, 2] },
-    { key: 'roles', name: 'Ρόλοι προσωπικού', in: [0, 0, 0, 2] },
-    { key: 'offers', name: 'Προσφορές', note: 'τις βάζετε εσείς στη σελίδα σας', in: [0, 0, 0, 2] },
+    { key: 'roles', name: 'Ρόλοι προσωπικού', card: true, in: [0, 0, 0, 2] },
+    { key: 'offers', name: 'Προσφορές', card: true, in: [0, 0, 0, 2] },
+    { key: 'own', name: 'Κάτι δικό σας', card: true, in: [0, 0, 0, 2] },
   ]
+  const FULL = 3 // Has its own card under the table, with the features marked `card`.
   const CHOICES = FEATURES.filter((f) => f.key)
   const PAYMENTS = FEATURES.find((f) => f.key === 'payments')
   const TICK = '<svg viewBox="0 0 20 20" role="img" aria-label="Περιλαμβάνεται"><path d="M3 10.5l4.5 4.5L17 5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>'
   const CELL = ['<span aria-label="Δεν προσφέρεται">–</span>', '<span class="addon">πρόσθετο</span>', TICK]
-  $('matrix').tBodies[0].innerHTML = FEATURES.map((f) => {
+  $('matrix').tBodies[0].innerHTML = FEATURES.filter((f) => !f.card).map((f) => {
     const text = `<span>${f.name}${f.note ? `<small>${f.note}</small>` : ''}</span>`
     const head = f.key ? `<label><input type="checkbox" id="need-${f.key}">${text}</label>` : `<div><span class="always" aria-hidden="true">${TICK}</span>${text}</div>`
     return `<tr><th scope="row">${head}</th>${f.in.map((x) => `<td>${CELL[x]}</td>`).join('')}</tr>`
@@ -65,7 +67,8 @@
     return fits.reduce((best, x) => (off(x) < off(best) ? x : best))
   }
   function letter({ pack, extras }) {
-    return `Καλησπέρα,\n\nμε ενδιαφέρει το πακέτο «${PACKS[pack].name}»${extras.length ? ` με πρόσθετα: ${quote(extras)}` : ''}. Θα ήθελα μια προσφορά.\n\nΙνστιτούτο: \nΌνομα: \nΤηλέφωνο: `
+    const own = $('need-own').checked ? 'Θέλω να φτιάξουμε και: \n\n' : ''
+    return `Καλησπέρα,\n\nμε ενδιαφέρει το πακέτο «${PACKS[pack].name}»${extras.length ? ` με πρόσθετα: ${quote(extras)}` : ''}. Θα ήθελα μια προσφορά.\n\n${own}Ινστιτούτο: \nΌνομα: \nΤηλέφωνο: `
   }
   let edited = false
   let found
@@ -77,7 +80,7 @@
     document.querySelectorAll('[data-pack]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.pack) === pack)))
     $('pick').textContent = PACKS[pack].name
 const soon = PAYMENTS.in[pack] === 2 || needs.includes(PAYMENTS)
-    $('extra').textContent = [extras.length && `Με πρόσθετα: ${quote(extras)}.`, soon && 'Οι πληρωμές ετοιμάζονται.'].filter(Boolean).join(' ')
+    $('extra').textContent = [pack === FULL && 'Στα μέτρα σας.', extras.length && `Με πρόσθετα: ${quote(extras)}.`, soon && 'Οι πληρωμές ετοιμάζονται.'].filter(Boolean).join(' ')
     $('why').textContent = free.length ? `Περιλαμβάνει και: ${quote(free)}.` : ''
     $('price').textContent = PACKS[pack].price ? `${PACKS[pack].price}${extras.length ? ', συν τα πρόσθετα' : ''}` : 'Τιμή με προσφορά'
     dispatchEvent(new CustomEvent('pack', { detail: { pack, level: 3 + needs.length } }))
@@ -87,7 +90,7 @@ const soon = PAYMENTS.in[pack] === 2 || needs.includes(PAYMENTS)
   const mark = (keys) => CHOICES.forEach((f) => { $(`need-${f.key}`).checked = keys.includes(f.key) })
   mark((keep.read('needs') ?? 'page,reviews').split(','))
   let asked = false
-  $('matrix').addEventListener('change', (e) => {
+  $('packages').addEventListener('change', (e) => {
     // Payment comes before the booking, so payments need the calendar.
     if (e.target.id === 'need-payments') asked = e.target.checked
     if (e.target.id === 'need-payments' && e.target.checked) $('need-calendar').checked = true
