@@ -291,13 +291,198 @@ void main(){
     const top = story.getBoundingClientRect().top + scrollY
     scrollTo({ top: top + (story.offsetHeight - innerHeight) * (i + .5) / beats.length })
   }))
+  /* A small page to rebuild. Rows from top to bottom, one or two pieces in each; everything always fits the same sheet. */
   const plan = document.querySelector('.plan')
   const bits = [...plan.children]
-  all('.parts button').forEach((x, i) => x.addEventListener('click', () => {
-    const on = x.getAttribute('aria-pressed') !== 'true'
-    x.setAttribute('aria-pressed', String(on))
-    bits[i].classList.toggle('out', !on)
+  const NAMES = ['Λογότυπο', 'Φωτογραφία', 'Θεραπείες', 'Ομάδα και ώρες', 'Φόρμα']
+  const toggles = all('.parts button')
+  const [GAP, EDGE, LEAST] = [8, 12, 36]
+  // Every row: its share of the height, and its pieces as [which, share of the width].
+  const PLANS = [
+    [[.6, [0, 1]], [3.4, [1, 1]], [2, [2, 1]], [.8, [3, 1]], [.7, [4, 1]]],
+    [[.5, [0, 1]], [4, [1, .58], [2, .42]], [1.2, [3, .5], [4, .5]]],
+    [[2.6, [1, 1]], [1.2, [0, .4], [4, .6]], [2.2, [2, .62], [3, .38]]],
+    [[.5, [0, .5], [4, .5]], [2, [2, 1]], [3, [3, .36], [1, .64]]],
+  ]
+  const read = (list) => list.map(([h, ...cells]) => ({ h, cells: cells.map(([id, w]) => ({ id, w })) }))
+  let turn = 0
+  let rows = read(PLANS[0])
+  let spots = []
+  const find = (id) => rows.findIndex((r) => r.cells.some((x) => x.id === id))
+  const room = () => plan.clientHeight - EDGE * 2 - GAP * (rows.length - 1) - LEAST * rows.length
+  function lay() {
+    const wide = plan.clientWidth - EDGE * 2
+    const sum = rows.reduce((a, r) => a + r.h, 0)
+    const spare = room()
+    let top = EDGE
+    spots = []
+    rows.forEach((r, row) => {
+      const height = LEAST + spare * r.h / sum
+      let left = EDGE
+      r.cells.forEach((x) => {
+        const width = (wide - GAP * (r.cells.length - 1)) * x.w
+        spots[x.id] = { left, top, width, height, row }
+        bits[x.id].style.cssText = `left:${left}px;top:${top}px;width:${width}px;height:${height}px`
+        left += width + GAP
+      })
+      top += height + GAP
+    })
+    bits.forEach((x, id) => x.classList.toggle('out', find(id) < 0))
+    toggles.forEach((x, id) => x.setAttribute('aria-pressed', String(find(id) >= 0)))
+  }
+  function take(id) {
+    const at = find(id)
+    if (at < 0) return
+    const cells = rows[at].cells.filter((x) => x.id !== id)
+    if (cells.length) cells[0].w = 1, rows[at].cells = cells
+    else rows.splice(at, 1)
+  }
+  const pick = (id) => bits.forEach((x, k) => x.classList.toggle('picked', k === id))
+  /** `mate` is the piece next to which it goes; `side` is left, right, above or below it. */
+  function move(id, mate, side) {
+    const h = rows[find(id)].h
+    const alone = rows[find(id)].cells.length === 1
+    take(id)
+    const at = find(mate)
+    if (side === 'left' || side === 'right') {
+      const cell = { id, w: .5 }
+      rows[at].cells[0].w = .5
+      rows[at].cells[side === 'left' ? 'unshift' : 'push'](cell)
+    } else rows.splice(at + (side === 'below' ? 1 : 0), 0, { h: alone ? h : h / 2, cells: [{ id, w: 1 }] })
+    lay()
+  }
+  function aim(id, x, y) {
+    const mate = spots.findIndex((s, k) => s && k !== id && find(k) >= 0 && x >= s.left - GAP && x <= s.left + s.width + GAP && y >= s.top - GAP / 2 && y <= s.top + s.height + GAP / 2)
+    if (mate < 0) return null
+    const s = spots[mate]
+    const across = (x - s.left) / s.width
+    const others = rows[s.row].cells.filter((c) => c.id !== id).length
+    if (others < 2 && (across < .3 || across > .7)) return { mate, side: across < .5 ? 'left' : 'right' }
+    return { mate, side: y < s.top + s.height / 2 ? 'above' : 'below' }
+  }
+  const mark = document.createElement('div')
+  mark.className = 'mark'
+  mark.hidden = true
+  function point(goal) {
+    mark.hidden = !goal
+    if (!goal) return
+    const s = spots[goal.mate]
+    const flat = goal.side === 'above' || goal.side === 'below'
+    mark.style.cssText = flat
+      ? `left:${EDGE}px;width:${plan.clientWidth - EDGE * 2}px;height:4px;top:${(goal.side === 'above' ? s.top - GAP / 2 : s.top + s.height + GAP / 2) - 2}px`
+      : `top:${s.top}px;height:${s.height}px;width:4px;left:${(goal.side === 'left' ? s.left - GAP / 2 : s.left + s.width + GAP / 2) - 2}px`
+  }
+  function size(id, width, height) {
+    const row = rows[find(id)]
+    const rest = rows.reduce((a, r) => a + (r === row ? 0 : r.h), 0)
+    const share = clamp((height - LEAST) / room(), .01, .85)
+    if (rest) row.h = share / (1 - share) * rest
+    if (row.cells.length === 2) {
+      const w = clamp(width / (plan.clientWidth - EDGE * 2 - GAP), .28, .72)
+      row.cells.forEach((x) => { x.w = x.id === id ? w : 1 - w })
+    }
+    lay()
+  }
+  /** Follows one pointer until it lets go. */
+  function follow(e, step, done) {
+    const box = e.currentTarget
+    box.setPointerCapture(e.pointerId)
+    const go = (m) => m.pointerId === e.pointerId && step(m)
+    const end = (m) => {
+      if (m.pointerId !== e.pointerId) return
+      box.removeEventListener('pointermove', go)
+      box.removeEventListener('pointerup', end)
+      box.removeEventListener('pointercancel', end)
+      done(m.type === 'pointerup')
+    }
+    box.addEventListener('pointermove', go)
+    box.addEventListener('pointerup', end)
+    box.addEventListener('pointercancel', end)
+  }
+  bits.forEach((bit, id) => {
+    bit.tabIndex = 0
+    bit.setAttribute('role', 'button')
+    bit.setAttribute('aria-label', `${NAMES[id]}. Βέλη για θέση, συν και πλην για μέγεθος.`)
+    const corner = document.createElement('div')
+    corner.className = 'corner'
+    bit.append(corner)
+    corner.addEventListener('pointerdown', (e) => {
+      if (e.button) return
+      e.stopPropagation()
+      pick(id)
+      const from = { ...spots[id] }
+      // Outwards is always bigger, also for the last piece, whose neighbours make the room.
+      plan.classList.add('sizing')
+      follow(e, (m) => size(id, from.width + m.clientX - e.clientX, from.height + m.clientY - e.clientY), () => plan.classList.remove('sizing'))
+    })
+    bit.addEventListener('pointerdown', (e) => {
+      if (e.button) return
+      // A finger first chooses a piece and then drags it, so that the page can still be scrolled from here.
+      const ready = e.pointerType === 'mouse' || bit.classList.contains('picked')
+      if (!ready) return
+      pick(id)
+      let goal = null
+      let far = false
+      follow(e, (m) => {
+        const [dx, dy] = [m.clientX - e.clientX, m.clientY - e.clientY]
+        if (!far && Math.hypot(dx, dy) < 6) return
+        far = true
+        bit.classList.add('held')
+        bit.style.translate = `${dx}px ${dy}px`
+        const r = plan.getBoundingClientRect()
+        point(goal = aim(id, m.clientX - r.left, m.clientY - r.top))
+      }, (kept) => {
+        const s = spots[id]
+        const [dx, dy] = (bit.style.translate || '0px 0px').split(' ').map(parseFloat)
+        bit.style.cssText = `left:${s.left + dx}px;top:${s.top + (dy || 0)}px;width:${s.width}px;height:${s.height}px`
+        bit.offsetWidth // lands from where it was dropped
+        bit.classList.remove('held')
+        point(null)
+        if (kept && goal) move(id, goal.mate, goal.side)
+        else lay()
+      })
+    })
+    bit.addEventListener('click', () => pick(id))
+    bit.addEventListener('focus', () => bit.matches(':focus-visible') && pick(id))
+    bit.addEventListener('keydown', (e) => {
+      const at = find(id)
+      const mates = rows[at].cells
+      const near = (k) => rows[at + k]?.cells[0].id
+      const s = spots[id]
+      const keys = {
+        ArrowUp: () => mates.length > 1 ? move(id, mates.find((x) => x.id !== id).id, 'above') : near(-1) !== undefined && move(id, near(-1), 'above'),
+        ArrowDown: () => mates.length > 1 ? move(id, mates.find((x) => x.id !== id).id, 'below') : near(1) !== undefined && move(id, near(1), 'below'),
+        ArrowLeft: () => beside('left'),
+        ArrowRight: () => beside('right'),
+        '+': () => size(id, s.width + 24, s.height + 24),
+        '=': () => size(id, s.width + 24, s.height + 24),
+        '-': () => size(id, s.width - 24, s.height - 24),
+      }
+      function beside(side) {
+        if (mates.length > 1) return move(id, mates.find((x) => x.id !== id).id, side)
+        const row = [rows[at + 1], rows[at - 1]].find((r) => r?.cells.length === 1)
+        if (row) move(id, row.cells[0].id, side)
+      }
+      if (!keys[e.key]) return
+      e.preventDefault()
+      keys[e.key]()
+    })
+  })
+  toggles.forEach((x, id) => x.addEventListener('click', () => {
+    if (find(id) < 0) rows.push({ h: Math.max(.7, rows.reduce((a, r) => a + r.h, 0) / 5), cells: [{ id, w: 1 }] })
+    else if (rows.length > 1 || rows[0].cells.length > 1) take(id)
+    lay()
   }))
+  $('shuffle').addEventListener('click', () => {
+    turn = (turn + 1) % PLANS.length
+    rows = read(PLANS[turn])
+    lay()
+  })
+  plan.append(mark)
+  plan.classList.add('live')
+  pick(1)
+  new ResizeObserver(lay).observe(plan)
+  lay()
   if (!calm) {
     // The page is put together once, piece by piece, in front of the reader.
     const build = new IntersectionObserver(([x]) => {
