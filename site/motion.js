@@ -11,7 +11,7 @@
   const REST = 5000
   const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
   const FRAGMENT = `precision mediump float;
-uniform vec2 size,hand;uniform float t,press;
+uniform vec2 size,hand;uniform float t,press,dark;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float flow(vec2 p){return noise(p)*.6+noise(p*2.1+3.)*.28+noise(p*4.3)*.12;}
@@ -22,9 +22,9 @@ void main(){
   vec2 q=uv*1.5+d*near*1.1+ring*.12;
   float a=flow(q+vec2(t*.09,-t*.06)),b=flow(q*1.3+a*2.4-t*.05);
   float fold=smoothstep(.3,.75,b);
-  // Beige to near white, always light enough for the dark text above it.
-  vec3 c=mix(vec3(.845,.765,.675),vec3(.968,.937,.900),fold);
-  c+=vec3(.05)*smoothstep(.035,0.,abs(b-.52))+vec3(.03)*near;
+  // Beige to near white under dark text, or warm browns under white text.
+  vec3 c=mix(mix(vec3(.845,.765,.675),vec3(.968,.937,.900),fold),mix(vec3(.365,.285,.215),vec3(.475,.380,.295),fold),dark);
+  c+=vec3(mix(.05,.035,dark))*smoothstep(.035,0.,abs(b-.52))+vec3(mix(.03,.02,dark))*near;
   gl_FragColor=vec4(min(c,1.),1.);
 }`
   function pour(canvas) {
@@ -45,7 +45,8 @@ void main(){
     gl.enableVertexAttribArray(0)
     gl.bindAttribLocation(program, 0, 'p')
     gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0)
-    const at = Object.fromEntries(['size', 'hand', 't', 'press'].map((n) => [n, gl.getUniformLocation(program, n)]))
+    const at = Object.fromEntries(['size', 'hand', 't', 'press', 'dark'].map((n) => [n, gl.getUniformLocation(program, n)]))
+    gl.uniform1f(at.dark, canvas.closest('.top') ? 1 : 0)
     const box = canvas.parentElement
     let scale = .5
     let hand = [0, 0]
