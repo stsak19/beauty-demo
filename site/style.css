@@ -139,6 +139,7 @@ html:not(.js) :is(.parts, .how) { display: none; }
 .peek .phone { width: 330px; margin-inline: auto; }
 
 .office { padding: clamp(56px, 7vw, 104px) var(--gut); background: var(--sand); }
+.by { margin-top: 14px; font-size: clamp(17px, 1.35vw, 20px); }
 .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 40px; }
 figure { margin: 0; }
 figcaption { margin-top: 18px; max-width: 34em; }
