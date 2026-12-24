@@ -310,6 +310,57 @@ void main(){
   })
   new ResizeObserver(ink).observe(pad)
 
+  /* ---------- a hand that shows once what can be dragged, and stops at the reader's first touch ---------- */
+  function pointer(host) {
+    const hand = document.createElement('div')
+    hand.className = 'hand'
+    hand.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff" stroke="#2c2119" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M7 13.5V3.7a1.7 1.7 0 0 1 3.4 0v6.1-1a1.6 1.6 0 0 1 3.2 0v1.4-.6a1.6 1.6 0 0 1 3.2 0v1.5-.4a1.5 1.5 0 0 1 3 0v5.1c0 3.7-2.3 6.2-6 6.2-2.9 0-4.4-1.1-5.8-3.3l-3.7-5.7c-1.1-1.8 1.1-3.2 2.7-1.5z"/></svg>'
+    host.append(hand)
+    let [hx, hy] = [0, 0]
+    const place = (x, y) => { [hx, hy] = [x, y]; hand.style.translate = `${x}px ${y}px` }
+    const tween = (ms, step) => new Promise((done, stop) => {
+      const start = performance.now()
+      requestAnimationFrame(function tick(now) {
+        if (guide.over) return stop(guide.over)
+        const t = clamp((now - start) / ms)
+        step(t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2)
+        if (t < 1) requestAnimationFrame(tick)
+        else done()
+      })
+    })
+    const guide = {
+      over: false,
+      hand,
+      place,
+      at: () => [hx, hy],
+      wait: (ms) => tween(ms, () => {}),
+      glide(x, y, ms, also = () => {}) {
+        const [fx, fy] = [hx, hy]
+        return tween(ms, (t) => { place(fx + (x - fx) * t, fy + (y - fy) * t); also(hx, hy) })
+      },
+      /** Plays `show` when `seen` is in view. Any touch inside `area` ends it, and `settle` puts everything in its place at once. */
+      play(seen, threshold, area, show, settle) {
+        const calls = ['pointerdown', 'keydown', 'click']
+        const end = () => {
+          guide.over = true
+          calls.forEach((x) => area.removeEventListener(x, halt, true))
+        }
+        const halt = () => {
+          end()
+          settle()
+        }
+        calls.forEach((x) => area.addEventListener(x, halt, true))
+        const watch = new IntersectionObserver(([x]) => {
+          if (!x.isIntersecting) return
+          watch.disconnect()
+          if (!guide.over) show().then(end, () => {})
+        }, { threshold })
+        watch.observe(seen)
+      },
+    }
+    return guide
+  }
+
   /* ---------- what the scroll moves ---------- */
   const story = $('form')
   const beats = all('.beats li')
@@ -530,34 +581,14 @@ void main(){
         [{ translate: `${i % 2 ? 130 : -130}px -60px`, rotate: `${i % 2 ? 9 : -9}deg`, opacity: 0 }, { translate: '0 0', rotate: '0deg', opacity: 1 }],
         { duration: 750, delay: 150 + i * 190, easing: 'cubic-bezier(.2, .9, .3, 1.1)', fill: 'backwards' },
       ))
-      setTimeout(() => watch.observe(plan), 1700)
+      setTimeout(() => guide.play(plan, .6, page, show, settle), 1700)
     }, { threshold: .35 })
     build.observe(plan)
 
     // Then a hand shows, once, that the pieces can be moved and resized. The first touch of the reader ends it.
     const page = $('page')
-    const hand = document.createElement('div')
-    hand.className = 'hand'
-    hand.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff" stroke="#2c2119" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M7 13.5V3.7a1.7 1.7 0 0 1 3.4 0v6.1-1a1.6 1.6 0 0 1 3.2 0v1.4-.6a1.6 1.6 0 0 1 3.2 0v1.5-.4a1.5 1.5 0 0 1 3 0v5.1c0 3.7-2.3 6.2-6 6.2-2.9 0-4.4-1.1-5.8-3.3l-3.7-5.7c-1.1-1.8 1.1-3.2 2.700-1.500z"/></svg>'
-    plan.append(hand)
-    let over = false
-    let [hx, hy] = [0, 0]
-    const place = (x, y) => { [hx, hy] = [x, y]; hand.style.translate = `${x}px ${y}px` }
-    const tween = (ms, step) => new Promise((done, stop) => {
-      const start = performance.now()
-      requestAnimationFrame(function tick(now) {
-        if (over) return stop(over)
-        const t = clamp((now - start) / ms)
-        step(t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2)
-        if (t < 1) requestAnimationFrame(tick)
-        else done()
-      })
-    })
-    const wait = (ms) => tween(ms, () => {})
-    const glide = (x, y, ms, also = () => {}) => {
-      const [fx, fy] = [hx, hy]
-      return tween(ms, (t) => { place(fx + (x - fx) * t, fy + (y - fy) * t); also(hx, hy) })
-    }
+    const guide = pointer(plan)
+    const { hand, place, wait, glide } = guide
     const settle = () => {
       bits.forEach((x) => x.classList.remove('held'))
       plan.classList.remove('sizing')
@@ -574,7 +605,7 @@ void main(){
       hand.classList.add('down')
       pick(care)
       await wait(250)
-      const [x, y] = [hx, hy]
+      const [x, y] = guide.at()
       const p = spots[photo]
       bits[care].classList.add('held')
       await glide(p.left + p.width * .84, p.top + p.height / 2, 1100, (a, b) => {
@@ -582,7 +613,8 @@ void main(){
         point(aim(care, a, b))
       })
       await wait(350)
-      const [dx, dy] = [hx - x, hy - y]
+      const [ex, ey] = guide.at()
+      const [dx, dy] = [ex - x, ey - y]
       Object.assign(bits[care].style, { left: `${s.left + dx}px`, top: `${s.top + dy}px`, translate: 'none' })
       bits[care].offsetWidth
       bits[care].classList.remove('held')
@@ -596,28 +628,12 @@ void main(){
       pick(photo)
       await wait(250)
       plan.classList.add('sizing')
-      const [cx, cy] = [hx, hy]
+      const [cx, cy] = guide.at()
       await glide(cx + q.width * .3, cy + 45, 900, (a, b) => size(photo, q.width + a - cx, q.height + b - cy))
       await wait(250)
       await glide(cx + q.width * .12, cy + 20, 600, (a, b) => size(photo, q.width + a - cx, q.height + b - cy))
       settle()
     }
-    const watch = new IntersectionObserver(([x]) => {
-      if (!x.isIntersecting) return
-      watch.disconnect()
-      if (!over) show().then(end, () => {})
-    }, { threshold: .6 })
-    const calls = ['pointerdown', 'keydown', 'click']
-    function end() {
-      over = true
-      calls.forEach((x) => page.removeEventListener(x, halt, true))
-    }
-    // Puts everything in its place at once, so that the reader's own drag starts from a settled plan.
-    function halt() {
-      end()
-      settle()
-    }
-    calls.forEach((x) => page.addEventListener(x, halt, true))
   }
   const steps = document.querySelector('.start ol')
   let due = false
@@ -670,10 +686,20 @@ void main(){
   cal.innerHTML = `${STAFF.map((x) => `<b>${x}</b>`).join('')}<div class="hours">${[10, 11, 12, 13, 14].map((x) => `<span>${x}:00</span>`).join('')}</div><div class="day"></div>`
   const day = cal.querySelector('.day')
   const free = (visit, c, s) => c >= 0 && c < 2 && s >= 0 && s + visit.l <= SLOTS && visits.every((x) => x === visit || x.c !== c || s >= x.s + x.l || x.s >= s + visit.l)
-  visits.forEach((visit, i) => {
+  const ghost = document.createElement('i')
+  ghost.className = 'ghost'
+  ghost.hidden = true
+  day.append(ghost)
+  /** Marks where a visit would land, if it fits there. */
+  function shade(visit, c, s) {
+    ghost.hidden = !free(visit, c, s)
+    ghost.style.cssText = `--c:${c};--s:${s};--l:${visit.l}`
+  }
+  const near = (left, top) => [Math.round(left / (day.offsetWidth / 2)), Math.round(top / (day.offsetHeight / SLOTS))]
+  function add(visit, light) {
     const slot = document.createElement('button')
     slot.type = 'button'
-    slot.className = i === 1 ? 'slot light' : 'slot'
+    slot.className = light ? 'slot light' : 'slot'
     day.append(slot)
     const place = () => {
       slot.style.cssText = `--c:${visit.c};--s:${visit.s};--l:${visit.l}`
@@ -707,21 +733,159 @@ void main(){
         slot.classList.add('held')
         slot.style.left = `${clamp(left + m.clientX - x, 0, box.width / 2)}px`
         slot.style.top = `${clamp(top + m.clientY - y, 0, box.height - slot.offsetHeight)}px`
+        shade(visit, ...near(slot.offsetLeft, slot.offsetTop))
       }
       const stop = (m) => {
         slot.removeEventListener('pointermove', move)
         slot.removeEventListener('pointerup', stop)
         slot.removeEventListener('pointercancel', stop)
         slot.classList.remove('held')
+        ghost.hidden = true
         if (m.type === 'pointercancel' || !slot.style.left) return place()
-        put(Math.round(slot.offsetLeft / (box.width / 2)), Math.round(slot.offsetTop / (box.height / SLOTS)))
+        put(...near(slot.offsetLeft, slot.offsetTop))
       }
       slot.addEventListener('pointermove', move)
       slot.addEventListener('pointerup', stop)
       slot.addEventListener('pointercancel', stop)
     })
     place()
+    return { slot, put, place }
+  }
+  const slots = visits.map((visit, i) => add(visit, i === 1))
+
+  /* A new appointment leaves the client's record and is booked in the calendar. */
+  const screens = document.querySelector('.screens')
+  const fresh = { who: 'Αναστασία', what: 'Βαθύς καθαρισμός', c: 1, s: 6, l: 3 }
+  const chip = document.createElement('button')
+  chip.type = 'button'
+  chip.className = 'slot chip'
+  chip.innerHTML = `<b>${fresh.who}</b>${fresh.what}`
+  chip.setAttribute('aria-label', `Νέο ραντεβού: ${fresh.who}, ${fresh.what}. Πατήστε για να μπει στο ημερολόγιο.`)
+  document.querySelector('.lay').append(chip)
+  /** The place of the chip, measured from the day it may land on. */
+  const over = () => {
+    const [a, b] = [chip.getBoundingClientRect(), day.getBoundingClientRect()]
+    const [c, s] = near(a.left + a.width / 2 - b.left - b.width / 4, a.top - b.top)
+    const inside = a.left + a.width / 2 > b.left && a.left + a.width / 2 < b.right && a.top + a.height / 2 > b.top && a.top + a.height / 2 < b.bottom
+    return inside ? [clamp(c, 0, 1), clamp(s, 0, SLOTS - fresh.l)] : [-1, -1]
+  }
+  function book(c, s, focus) {
+    ghost.hidden = true
+    chip.classList.remove('held')
+    if (!free(fresh, c, s)) {
+      chip.style.translate = ''
+      if (c >= 0) $('moved').textContent = 'Εκεί δεν χωρά. Δοκιμάστε μια ελεύθερη ώρα.'
+      return
+    }
+    Object.assign(fresh, { c, s })
+    visits.push(fresh)
+    chip.hidden = true
+    document.querySelector('.try').hidden = true
+    const { slot } = add(fresh, false)
+    $('moved').textContent = `Νέο ραντεβού για ${fresh.who}: ${hour(s)}, ${STAFF[c]}.`
+    if (focus) slot.focus({ preventScroll: true })
+    if (!calm) slot.animate({ scale: ['1.08', '1'] }, { duration: 350, easing: 'cubic-bezier(.3, 1.4, .5, 1)' })
+  }
+  /** Back to the record, so that the reader can do it too. */
+  function unbook() {
+    visits.splice(visits.indexOf(fresh), 1)
+    day.lastElementChild.remove()
+    chip.style.translate = ''
+    chip.hidden = false
+    document.querySelector('.try').hidden = false
+  }
+  const firstFree = () => {
+    for (const c of [1, 0]) for (const s of [6, 5, 7, 8, 4, 3, 2, 1, 0]) if (free(fresh, c, s)) return [c, s]
+    return [-1, -1]
+  }
+  let dragged = false
+  chip.addEventListener('dragstart', (e) => e.preventDefault())
+  chip.addEventListener('click', (e) => {
+    if (!dragged) book(...firstFree(), !e.detail)
+    dragged = false
   })
+  chip.addEventListener('pointerdown', (e) => {
+    if (e.button) return
+    dragged = false
+    chip.setPointerCapture(e.pointerId)
+    const move = (n) => {
+      const [dx, dy] = [n.clientX - e.clientX, n.clientY - e.clientY]
+      if (!dragged && Math.hypot(dx, dy) < 6) return
+      dragged = true
+      chip.classList.add('held')
+      chip.style.translate = `${dx}px ${dy}px`
+      shade(fresh, ...over())
+    }
+    const stop = (n) => {
+      chip.removeEventListener('pointermove', move)
+      chip.removeEventListener('pointerup', stop)
+      chip.removeEventListener('pointercancel', stop)
+      if (dragged) book(...(n.type === 'pointerup' ? over() : [-1, -1]))
+    }
+    chip.addEventListener('pointermove', move)
+    chip.addEventListener('pointerup', stop)
+    chip.addEventListener('pointercancel', stop)
+  })
+
+  if (!calm) {
+    const guide = pointer(screens)
+    const { hand, place, wait, glide } = guide
+    const spot = (el, fx = .5, fy = .5) => {
+      const [a, b] = [el.getBoundingClientRect(), screens.getBoundingClientRect()]
+      return [a.left - b.left + a.width * fx, a.top - b.top + a.height * fy]
+    }
+    const first = slots[0]
+    const hint = $('moved').textContent
+    const settle = () => {
+      hand.classList.remove('on', 'down')
+      ghost.hidden = true
+      chip.classList.remove('held')
+      chip.style.translate = ''
+      first.slot.classList.remove('held')
+      first.place()
+    }
+    const press = async (down) => { hand.classList.toggle('down', down); await wait(260) }
+    guide.play(cal, .75, screens, async () => {
+      // An appointment changes hour,
+      const [x, y] = spot(first.slot, .6, .6)
+      place(x + 60, y + 70)
+      hand.classList.add('on')
+      await glide(x, y, 600)
+      await press(true)
+      const [left, top, row] = [first.slot.offsetLeft, first.slot.offsetTop, day.offsetHeight / SLOTS]
+      first.slot.classList.add('held')
+      await glide(x, y + row * 2, 900, (a, b) => {
+        first.slot.style.left = `${left}px`
+        first.slot.style.top = `${top + b - y}px`
+        shade(visits[0], 0, near(0, top + b - y)[1])
+      })
+      await wait(200)
+      first.slot.classList.remove('held')
+      ghost.hidden = true
+      first.put(0, 2)
+      await press(false)
+      // and a new one comes from the client's record.
+      const [cx, cy] = spot(chip, .6, .6)
+      await glide(cx, cy, 800)
+      await press(true)
+      chip.classList.add('held')
+      const [tx, ty] = spot(day, .75, .6)
+      const [sx, sy] = spot(chip, .5, 0)
+      await glide(cx + tx - sx, cy + ty - sy, 1200, (a, b) => {
+        chip.style.translate = `${a - cx}px ${b - cy}px`
+        shade(fresh, ...over())
+      })
+      await wait(250)
+      book(1, 6)
+      await press(false)
+      hand.classList.remove('on')
+      await wait(1300)
+      unbook()
+      chip.animate({ opacity: [0, 1], scale: ['.9', '1'] }, { duration: 400 })
+      first.put(0, 0)
+      $('moved').textContent = hint
+    }, settle)
+  }
 
   /* ---------- packages ---------- */
   const bottle = document.querySelector('.bottle')
