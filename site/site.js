@@ -32,12 +32,12 @@
   function price(x, animate) {
     const next = site.prices[x.dataset.price]?.[when]
     if (!next) return
-    x.innerHTML = `<b></b> <span>${when === 'month' ? 'τον μήνα' : 'τον χρόνο'}</span>`
+    x.innerHTML = `<b></b><i>€</i> <span>${when === 'month' ? 'τον μήνα' : 'τον χρόνο'}</span>`
     const from = Number(x.dataset.now) || next
     const start = performance.now()
     const count = (now) => {
       const t = animate && !still ? Math.min(1, Math.max(0, now - start) / 450) : 1
-      x.firstChild.textContent = `${Math.round(from + (next - from) * (1 - (1 - t) ** 3))} €`
+      x.firstChild.textContent = Math.round(from + (next - from) * (1 - (1 - t) ** 3))
       if (t < 1 && x.dataset.now === String(next)) requestAnimationFrame(count)
     }
     x.dataset.now = next
