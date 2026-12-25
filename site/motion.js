@@ -985,6 +985,22 @@ void main(){
     picked = pack === picked && !narrow.matches && !e.target.closest('a, button') ? -1 : pack
     show(pack)
   })
+  // On a phone a sideways swipe goes to the next package.
+  const shop = plans.querySelector('.shop')
+  let grip = null
+  shop.addEventListener('touchstart', (e) => { grip = narrow.matches && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true })
+  shop.addEventListener('touchend', (e) => {
+    if (!grip) return
+    const [dx, dy] = [e.changedTouches[0].clientX - grip[0], e.changedTouches[0].clientY - grip[1]]
+    grip = null
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    const from = chosen < 0 ? 1 : chosen
+    const to = Math.max(0, Math.min(2, from - Math.sign(dx)))
+    if (to === from) return
+    picked = to
+    show(to)
+    if (!calm) shop.animate({ translate: [`${-Math.sign(dx) * 46}px`, '0px'], opacity: [.3, 1] }, { duration: 320, easing: 'cubic-bezier(.2, .8, .3, 1)' })
+  })
   cheer(ASK)
   all('.tabs button', plans).forEach((x, i) => x.setAttribute('aria-pressed', i === 1))
   wake()

@@ -105,4 +105,38 @@
       $('sent').textContent = 'Δεν αντιγράφηκε αυτόματα. Το κείμενο είναι επιλεγμένο, αντιγράψτε το από εκεί.'
     }
   })
+
+  /* small screens: the menu, and lists that open one line at a time */
+  const menu = (open) => $('burger').setAttribute('aria-expanded', open)
+  $('burger').addEventListener('click', () => menu($('burger').getAttribute('aria-expanded') !== 'true'))
+  document.addEventListener('click', (e) => { if (!e.target.closest('#burger') && (e.target.closest('#menu a') || !e.target.closest('#menu'))) menu(false) })
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || $('burger').getAttribute('aria-expanded') !== 'true') return
+    menu(false)
+    $('burger').focus()
+  })
+  const handheld = matchMedia('(max-width: 760px)')
+  function fold() {
+    if (!handheld.matches) return
+    handheld.removeEventListener('change', fold)
+    document.querySelectorAll(':is(.dates .say, .office .screens) > ul').forEach((list) => {
+      list.classList.add('folds')
+      list.querySelectorAll('li').forEach((item, i) => {
+        const [title, ...rest] = item.childNodes
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.append(...title.childNodes)
+        title.append(button)
+        const more = document.createElement('div')
+        const text = document.createElement('p')
+        text.append(...rest)
+        more.append(text)
+        item.append(more)
+        button.setAttribute('aria-expanded', i === 0)
+        button.addEventListener('click', () => button.setAttribute('aria-expanded', button.getAttribute('aria-expanded') !== 'true'))
+      })
+    })
+  }
+  handheld.addEventListener('change', fold)
+  fold()
 }
