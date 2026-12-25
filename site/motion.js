@@ -940,7 +940,7 @@ void main(){
   }
   const plans = $('plans')
   // A handwritten word on the bottle for each package, written in from the left.
-  const CHEERS = ['Ωραία αρχή! Έχει κι άλλο.', 'Όσο περισσότερα, τόσο καλύτερα!', 'Γεμάτο ως πάνω!']
+  const CHEERS = ['Ωραία αρχή! Έχει κι άλλο.', 'Όσο περισσότερα, τόσο καλύτερα!', 'Τώρα μάλιστα!']
   const cheer = (text) => {
     $('cheer').textContent = text
     if (!calm) $('cheer').animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], { duration: 800, delay: 150, fill: 'backwards', easing: 'ease-out' })
