@@ -244,8 +244,8 @@ footer a { padding: 8px 0; }
 .reel .phone::after { content: ''; position: absolute; z-index: 2; right: 4px; top: 3%; width: 4px; height: 22%; border-radius: 2px; background: rgb(43 33 26 / .5); translate: 0 calc(var(--at, 0) * 82%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .reel .phone.rolls::after { opacity: 1; }
 /* The menu at the bottom of the phone stays put while the sheet scrolls behind it. */
-.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=43) bottom / 100% auto; pointer-events: none; }
-.reel .phone.first::before { background-image: url(img/home.webp?v=43); }
+.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=44) bottom / 100% auto; pointer-events: none; }
+.reel .phone.first::before { background-image: url(img/home.webp?v=44); }
 .card img { width: 100%; height: 100%; }
 #pad { position: absolute; left: 9.6%; top: 39.95%; width: 80.8%; height: 12.8%; touch-action: none; cursor: crosshair; }
 #pad.inked { background: #fff; }
@@ -317,13 +317,16 @@ footer a { padding: 8px 0; }
 /* the package the reader points at fills the bottle */
 .stage-b { order: 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; gap: 12px; overflow: hidden; padding: 12px 12px 0; border-radius: 12px; background: radial-gradient(circle at 38% 34%, #fffaf2, #f1e3d2 48%, #d9c3aa); }
 html:not(.js) .stage-b { display: none; }
-/* The price card: a name, two lines, and the amounts in one column. */
-.deal { width: 100%; padding: 12px 14px 5px; border: 1px solid #c4a982; border-radius: 6px; background: #fff; }
+/* The offer: the year in large, light type, a gold line, and the setup below it as a plain charge. */
+.deal { width: 100%; padding-top: 6px; text-align: center; }
 .deal[hidden] { display: none; }
-.deal h3 { margin: 0; padding-bottom: 9px; font-size: clamp(17px, 1.45vw, 21px); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
-.deal p { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.25; }
-.deal small { display: block; font-size: 14px; color: var(--soft); }
-.deal b { font-size: clamp(20px, 1.6vw, 24px); font-weight: 600; letter-spacing: -.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.deal h3 { margin: 0; font-size: clamp(17px, 1.45vw, 21px); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; }
+.deal p { margin: 0; }
+.deal .year { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 2px; font-size: 14.5px; line-height: 1.25; text-align: left; white-space: nowrap; }
+.deal b { margin: 0; font-size: clamp(36px, 3.3vw, 56px); font-weight: 300; line-height: 1.1; letter-spacing: -.045em; }
+.deal span { color: #865a1d; font-weight: 500; }
+.deal i { display: block; width: 82%; height: 2px; margin: 7px auto 8px; background: linear-gradient(90deg, #c7985500, #c79855 18%, #f3d9a4 50%, #c79855 82%, #c7985500); }
+.deal .setup { font-size: 14.5px; line-height: 1.3; color: var(--soft); }
 #cheer { min-height: 2.3em; display: grid; align-items: center; text-align: center; color: #7a4a1e; font: 400 clamp(20px, 1.6vw, 30px)/1.15 Mynerve, 'Segoe Print', cursive; rotate: -4deg; text-wrap: balance; }
 /* It takes the height it finds, and never asks for more. */
 .bottle { display: block; width: 100%; height: 0; min-height: 100%; }
@@ -405,12 +408,9 @@ details[open]::details-content { height: auto; }
   #matrix tr > :not(:first-child) { padding: 0 4px; }
   #matrix .more { display: none; }
   .fit { --rest: 246px; }
-  .stage-b { padding: 8px 8px 0; }
-  .deal { padding-inline: 8px; }
-  .deal p { gap: 4px; font-size: 14px; white-space: nowrap; }
-  .deal h3 { font-size: 16px; }
-  .deal small { font-size: 13px; }
-  .deal b { font-size: 18px; }
+  .stage-b { padding: 12px 8px 0; }
+  .deal .year { display: grid; justify-items: center; gap: 2px; text-align: center; }
+  .deal .setup { font-size: 13px; white-space: nowrap; }
   #cheer { font-size: 19px; }
   #matrix .btn { padding-inline: 4px; font-size: 14px; }
 }
@@ -422,14 +422,15 @@ details[open]::details-content { height: auto; }
   .fit .intro p { display: none; }
   .fit h2 { font-size: 26px; }
   .shop { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .stage-b { order: 0; height: 113px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 62px; gap: 0 10px; align-items: center; justify-items: start; padding: 6px 10px 0 6px; }
-  .deal { padding: 5px 10px 2px; }
-  .deal h3 { padding-bottom: 3px; font-size: 15px; }
-  .deal p { padding: 2px 0; font-size: 13.5px; white-space: nowrap; }
-  .deal small { display: inline; margin-left: 6px; font-size: 13px; }
-  .deal b { font-size: 16px; }
+  .stage-b { order: 0; height: 113px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 62px; gap: 0 10px; align-items: center; justify-items: start; padding: 5px 10px 0 14px; }
+  .deal { padding: 0; text-align: left; }
+  .deal h3 { font-size: 15px; }
+  .deal .year { display: flex; justify-content: start; gap: 10px; margin-top: -2px; font-size: 13px; line-height: 1.2; text-align: left; }
+  .deal b { font-size: 36px; }
+  .deal i { width: 100%; margin: 1px 0 2px; background: linear-gradient(90deg, #c79855, #f3d9a4 50%, #c7985500); }
+  .deal .setup { font-size: 13px; }
   .bottle { grid-area: 1 / 2 / 3; }
-  #cheer { min-height: 0; font-size: clamp(14px, 4.15vw, 18px); white-space: nowrap; padding-left: 6px; rotate: -1deg; transform-origin: 0 50%; }
+  #cheer { min-height: 0; font-size: clamp(14px, 4.15vw, 18px); white-space: nowrap; rotate: -1deg; transform-origin: 0 50%; }
   #matrix { --gap: 5px; display: block; }
   #matrix :is(thead, tbody) { display: table; width: 100%; table-layout: fixed; }
   #matrix :is(thead, tbody) tr > :not(:first-child) { width: 50px; padding: 0; }

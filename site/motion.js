@@ -947,7 +947,7 @@ void main(){
     if (!calm) $('cheer').animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], { duration: 800, delay: 150, fill: 'backwards', easing: 'ease-out' })
   }
   cheer(`${matchMedia('(hover: none)').matches ? 'Πατήστε' : 'Δείξτε'} ένα πακέτο και γεμίστε το!`)
-  // The price card over the bottle: the year with the months it saves, and the setup. Before a choice it shows the package we suggest.
+  // The offer over the bottle, in large type: the year with the months it saves, and the setup. Before a choice it shows the package we suggest.
   const PRICES = ['form', 'page', 'full'].map((x) => window.SITE.prices[x])
   const SUGGESTED = 1
   function quote(pack) {
@@ -955,9 +955,12 @@ void main(){
     $('deal').hidden = !price
     if (!price) return
     const free = 12 - price.year / price.month
-    const gift = free > 0 && Number.isInteger(free) ? `<small>${free === 1 ? '1 μήνας' : `${free} μήνες`} δώρο</small>` : ''
-    $('deal').innerHTML = `<h3>${names[pack]}</h3><p><span>Τον χρόνο${gift}</span><b>${price.year} €</b></p><p><span>Στήσιμο<small>μία φορά</small></span><b>${price.setup} €</b></p>`
-    if (!calm) all('h3, b', $('deal')).forEach((x) => x.animate({ opacity: [0, 1], translate: ['0 5px', '0 0'] }, { duration: 350, easing: 'ease-out' }))
+    const gift = free > 0 && Number.isInteger(free) ? `<br>${free === 1 ? '1 μήνας' : `${free} μήνες`} δώρο` : ''
+    const deal = $('deal')
+    deal.innerHTML = `<h3>${names[pack]}</h3><p class="year"><b>${price.year}\u00a0€</b><span>τον χρόνο${gift}</span></p><i></i><p class="setup">Στήσιμο ${price.setup}\u00a0€, μία φορά</p>`
+    if (calm) return
+    all('h3, .year, .setup', deal).forEach((x, i) => x.animate({ opacity: [0, 1], translate: ['0 8px', '0 0'] }, { duration: 420, delay: i * 70, fill: 'backwards', easing: 'ease-out' }))
+    deal.querySelector('i').animate({ scale: ['0 1', '1 1'] }, { duration: 700, easing: 'cubic-bezier(.2, .8, .2, 1)' })
   }
   quote(SUGGESTED)
   /** The package under the mouse, the finger or the focus. */
