@@ -362,24 +362,36 @@ void main(){
   }
 
   /* ---------- what the scroll moves ---------- */
-  const story = $('form')
+  const story = document.querySelector('.story')
   const beats = all('.beats li')
   const cards = all('.reel .card')
+  /** Scrolls the phone to a card. */
+  function roll(to) {
+    const phone = cards[0].parentElement
+    cards.forEach((x, k) => { x.inert = k !== to })
+    phone.style.setProperty('--at', to)
+    phone.classList.add('rolls')
+    phone.classList.toggle('first', to < 2)
+    clearTimeout(rolling)
+    rolling = setTimeout(() => phone.classList.remove('rolls'), 1000)
+  }
   let beat = -1
   let rolling = 0
+  let signing = 0
+  // The card each step stops at. The last one stops at the consent first, and then goes on to the signature.
+  const STOPS = [0, 1, 2, 3]
+  const SIGN = 4
   function tell(i) {
     if (i === beat) return
     beat = i
     beats.forEach((x, k) => { x.classList.toggle('now', k === i); x.firstElementChild.setAttribute('aria-expanded', String(k === i)) })
-    cards.forEach((x, k) => { x.inert = k !== i })
-    const phone = cards[0].parentElement
-    phone.style.setProperty('--at', i)
-    phone.classList.add('rolls')
-    phone.classList.toggle('first', i === 0)
-    clearTimeout(rolling)
-    rolling = setTimeout(() => phone.classList.remove('rolls'), 1000)
-    document.querySelector('.qr').classList.toggle('gone', i > 0)
-    if (i === 3) setTimeout(() => beat === 3 && hint(), 1000)
+    clearTimeout(signing)
+    roll(calm && i === 3 ? SIGN : STOPS[i])
+    document.querySelector('.qr').classList.toggle('gone', i !== 1)
+    if (i === 3) signing = setTimeout(() => {
+      roll(SIGN)
+      signing = setTimeout(hint, 1000)
+    }, calm ? 0 : 2300)
   }
   beats.forEach((x, i) => x.firstElementChild.addEventListener('click', () => {
     const top = story.getBoundingClientRect().top + scrollY
@@ -659,27 +671,6 @@ void main(){
   addEventListener('resize', ask)
   scrub()
 
-  /* ---------- the review button ---------- */
-  const praise = $('praise')
-  new IntersectionObserver(([x]) => praise.parentElement.classList.toggle('seen', x.isIntersecting), { threshold: .4 }).observe(praise.parentElement)
-  praise.addEventListener('click', () => {
-    $('praised').textContent = 'Στον πελάτη σας ανοίγει εδώ η σελίδα σας στην Google.'
-    if (calm) return
-    for (let i = 0; i < 22; i++) {
-      const petal = document.createElement('i')
-      petal.className = 'petal'
-      petal.style.cssText = `left:${15 + Math.random() * 65}%;top:47%;opacity:0;${i % 3 ? '' : 'background:var(--line)'}`
-      praise.parentElement.append(petal)
-      const x = (Math.random() - .5) * 420
-      const y = -120 - Math.random() * 230
-      petal.animate([
-        { translate: '0 0', rotate: '0deg', opacity: 1 },
-        { translate: `${x * .7}px ${y}px`, rotate: `${x}deg`, opacity: 1, offset: .45, easing: 'ease-in' },
-        { translate: `${x}px ${y + 330}px`, rotate: `${x * 2.2}deg`, opacity: 0 },
-      ], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.1, .7, .3, 1)' }).onfinish = () => petal.remove()
-    }
-  })
-
   /* ---------- calendar: five hours, two people, half-hour steps ---------- */
   const STAFF = ['Ρένα', 'Θάνος']
   const SLOTS = 10
@@ -719,6 +710,7 @@ void main(){
       if (free(visit, c, s)) {
         Object.assign(visit, { c, s })
         $('moved').textContent = `${visit.who}: ${hour(s)}, ${STAFF[c]}.`
+        offer()
       } else {
         $('moved').textContent = 'Εκεί δεν χωρά, οπότε το ραντεβού έμεινε στη θέση του.'
         if (!calm) slot.animate({ transform: ['none', 'translateX(-7px)', 'translateX(7px)', 'translateX(-4px)', 'none'] }, { duration: 320, delay: 200 })
@@ -761,7 +753,47 @@ void main(){
   }
   const slots = visits.map((visit, i) => add(visit, i === 1))
 
-  const screens = document.querySelector('.screens')
+  // The reader books as a client would: a treatment, then one of the hours that are free for it.
+  const CARE = [['Ενυδάτωση', 2], ['Βαθύς καθαρισμός', 3], ['Λάμψη', 2]]
+  let care = 0
+  let mine = null
+  const pill = (box, text, press, on) => {
+    const x = document.createElement('button')
+    x.type = 'button'
+    x.textContent = text
+    x.setAttribute('aria-pressed', String(on))
+    x.addEventListener('click', press)
+    box.append(x)
+  }
+  function offer() {
+    const back = document.activeElement?.parentElement === $('hours') ? document.activeElement.textContent : null
+    $('care').replaceChildren()
+    CARE.forEach(([what], i) => pill($('care'), what, () => { care = i; offer(); $('care').children[i].focus({ preventScroll: true }) }, i === care))
+    $('hours').replaceChildren()
+    const [what, l] = CARE[care]
+    const other = mine?.visit ?? { l }
+    for (let s = 0; s <= SLOTS - l; s++) {
+      const c = STAFF.findIndex((_, k) => k >= 0 && visits.every((x) => x === other || x.c !== k || s >= x.s + x.l || x.s >= s + l))
+      if (c >= 0) pill($('hours'), hour(s), () => book(what, l, c, s), mine?.visit.s === s && mine.visit.what === what)
+    }
+    if (back) [...$('hours').children].find((x) => x.textContent === back)?.focus({ preventScroll: true })
+  }
+  function book(what, l, c, s) {
+    if (mine) {
+      visits.splice(visits.indexOf(mine.visit), 1)
+      mine.slot.remove()
+    }
+    const visit = { who: 'Νέος πελάτης', what, c, s, l }
+    visits.push(visit)
+    mine = { visit, slot: add(visit).slot }
+    mine.slot.classList.add('mine')
+    if (!calm) mine.slot.animate([{ transform: 'translateY(-46px) scale(1.12)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.3, 1.4, .5, 1)' })
+    $('moved').textContent = `Νέο ραντεβού στις ${hour(s)}, ${STAFF[c]}. Μπορείτε να το σύρετε.`
+    offer()
+  }
+  offer()
+
+  const screens = document.querySelector('.diary')
   if (!calm) {
     const guide = pointer(screens)
     const { hand, place, wait, glide } = guide

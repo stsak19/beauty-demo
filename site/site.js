@@ -24,7 +24,7 @@
   })
 
   /* packages: a quote opens the message with that package in it */
-  const PACKS = ['το πακέτο «Φόρμα»', 'το πακέτο «Φόρμα + Σελίδα»', 'το πακέτο «Πλήρες»', 'κάτι εξατομικευμένο']
+  const PACKS = ['το πακέτο «Φόρμα»', 'το πακέτο «Φόρμα + Σελίδα»', 'το πακέτο «Πλήρες»', 'κάτι εξατομικευμένο', 'μια ιστοσελίδα για την επιχείρησή μου']
   const CUSTOM = 3
   document.querySelectorAll('[data-price]').forEach((x) => { x.textContent = site.prices[x.dataset.price] })
   let pack = Number(keep.read('pack') ?? -1) // -1: none asked for yet
@@ -38,7 +38,7 @@
     keep.write('pack', pack)
     if (!edited) return write()
     // What the reader has written stays, only the package in it changes.
-    $('message').value = $('message').value.replace(/με ενδιαφέρει (η εφαρμογή σας|κάτι εξατομικευμένο|το πακέτο «[^»]*»)/, want())
+    $('message').value = $('message').value.replace(/με ενδιαφέρει (η εφαρμογή σας|κάτι εξατομικευμένο|μια ιστοσελίδα για την επιχείρησή μου|το πακέτο «[^»]*»)/, want())
     typed($('message').value)
   }))
 
