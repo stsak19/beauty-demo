@@ -946,30 +946,28 @@ void main(){
     $('cheer').textContent = text
     if (!calm) $('cheer').animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], { duration: 800, delay: 150, fill: 'backwards', easing: 'ease-out' })
   }
-  cheer('Γεμίστε το!')
-  // The offer that hangs on the bottle: the year with the months it saves, and the setup. Before a choice it shows the package we suggest.
+  cheer(`${matchMedia('(hover: none)').matches ? 'Πατήστε' : 'Δείξτε'} ένα πακέτο και γεμίστε το!`)
+  // The price card over the bottle: the year with the months it saves, and the setup. Before a choice it shows the package we suggest.
   const PRICES = ['form', 'page', 'full'].map((x) => window.SITE.prices[x])
   const SUGGESTED = 1
-  function hang(pack) {
+  function quote(pack) {
     const price = PRICES[pack]
-    $('ticket').hidden = !price
+    $('deal').hidden = !price
     if (!price) return
     const free = 12 - price.year / price.month
-    $('ticket').innerHTML = `<em>${names[pack]}</em><span><b>${price.year} €</b> τον χρόνο</span>${free > 0 && Number.isInteger(free) ? `<strong>${free === 1 ? '1 μήνας' : `${free} μήνες`} δώρο</strong>` : ''}<small>Στήσιμο ${price.setup} €, μία φορά</small>`
-    if (!calm) $('ticket').animate({ rotate: ['-9deg', '1deg', '-3deg'], scale: [.86, 1.04, 1] }, { duration: 520, easing: 'ease-out' })
+    const gift = free > 0 && Number.isInteger(free) ? `<small>${free === 1 ? '1 μήνας' : `${free} μήνες`} δώρο</small>` : ''
+    $('deal').innerHTML = `<h3>${names[pack]}</h3><p><span>Τον χρόνο${gift}</span><b>${price.year} €</b></p><p><span>Στήσιμο<small>μία φορά</small></span><b>${price.setup} €</b></p>`
+    if (!calm) all('h3, b', $('deal')).forEach((x) => x.animate({ opacity: [0, 1], translate: ['0 5px', '0 0'] }, { duration: 350, easing: 'ease-out' }))
   }
-  hang(SUGGESTED)
-  $('shown').textContent = matchMedia('(hover: none)').matches ? 'Πατήστε ένα πακέτο' : 'Δείξτε ένα πακέτο'
+  quote(SUGGESTED)
   /** The package under the mouse, the finger or the focus. */
   function show(e) {
     const pack = (e.target.closest('td, th')?.cellIndex ?? 0) - 1
     if (pack < 0 || pack === chosen) return
     chosen = pack
     matrix.dataset.show = pack
-    $('shown').textContent = names[pack]
     cheer(CHEERS[pack])
-    hang(pack)
-    if (!calm) $('shown').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+    quote(pack)
     fill()
   }
   matrix.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(e) })

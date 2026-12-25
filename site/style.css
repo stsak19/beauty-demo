@@ -244,8 +244,8 @@ footer a { padding: 8px 0; }
 .reel .phone::after { content: ''; position: absolute; z-index: 2; right: 4px; top: 3%; width: 4px; height: 22%; border-radius: 2px; background: rgb(43 33 26 / .5); translate: 0 calc(var(--at, 0) * 82%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .reel .phone.rolls::after { opacity: 1; }
 /* The menu at the bottom of the phone stays put while the sheet scrolls behind it. */
-.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=42) bottom / 100% auto; pointer-events: none; }
-.reel .phone.first::before { background-image: url(img/home.webp?v=42); }
+.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=43) bottom / 100% auto; pointer-events: none; }
+.reel .phone.first::before { background-image: url(img/home.webp?v=43); }
 .card img { width: 100%; height: 100%; }
 #pad { position: absolute; left: 9.6%; top: 39.95%; width: 80.8%; height: 12.8%; touch-action: none; cursor: crosshair; }
 #pad.inked { background: #fff; }
@@ -276,9 +276,10 @@ footer a { padding: 8px 0; }
 
 #packages { scroll-margin-top: -24px; }
 /* The packages take one screen. Everything but the 15 rows has a fixed height, and the rows share what is left. */
-.fit { --rest: 242px; --row: clamp(23px, (100vh - var(--rest)) / 15, 60px); --row: clamp(23px, (100svh - var(--rest)) / 15, 60px); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; min-height: 100vh; min-height: 100svh; padding-block: 12px; }
-.fit .intro { grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(24px, 3.4vw, 52px); align-items: center; min-height: 48px; }
-.fit .intro p { max-width: 46em; font-size: 15px; line-height: 1.4; }
+.fit { --rest: 216px; --row: clamp(23px, (100vh - var(--rest)) / 15, 46px); --row: clamp(23px, (100svh - var(--rest)) / 15, 46px); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 8px; min-height: 100vh; min-height: 100svh; padding-block: 10px; }
+.fit h2 { font-size: clamp(28px, 2.7vw, 42px); }
+.fit .intro { grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(24px, 3.4vw, 52px); align-items: center; min-height: 42px; }
+.fit .intro p { max-width: 46em; font-size: 15px; line-height: 1.35; }
 .shop { display: grid; grid-template-columns: minmax(0, 1fr) clamp(180px, 18vw, 290px); gap: 20px clamp(20px, 3.4vw, 52px); }
 /* One upright box for each package, around what it has and nothing else. */
 #matrix { --gap: 16px; width: calc(100% + 2 * var(--gap)); margin-inline: calc(-1 * var(--gap)); border-collapse: separate; border-spacing: var(--gap) 0; table-layout: fixed; }
@@ -289,8 +290,8 @@ footer a { padding: 8px 0; }
 #matrix tbody tr:not(:last-child) th::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: rgb(122 99 80 / .2); pointer-events: none; }
 #matrix .end { border-bottom-width: 1.5px !important; border-radius: 0 0 12px 12px; }
 #matrix tr > :not(:first-child) { width: 20%; padding: 0 10px; text-align: center; transition: background .3s, border-color .3s; }
-#matrix .heads > * { height: 82px; }
-#matrix thead::after { content: ''; display: block; height: 8px; }
+#matrix .heads > * { height: 74px; }
+#matrix thead::after { content: ''; display: block; height: 6px; }
 #matrix .heads th { font-size: clamp(16px, 1.45vw, 20px); font-weight: 600; line-height: 1.2; border-radius: 12px; transition: background .3s, color .3s; }
 #matrix tbody tr > * { height: var(--row); }
 #matrix [scope="row"] { padding: 0; font-size: clamp(15px, var(--row) * .42, 18px); font-weight: 400; line-height: 1.2; text-align: left; }
@@ -298,37 +299,35 @@ footer a { padding: 8px 0; }
 #matrix svg { display: block; width: clamp(17px, var(--row) * .5, 22px); margin: auto; fill: none; stroke: var(--dye); stroke-width: 2.6; }
 #matrix td > [role] { display: block; }
 #matrix td > span[role] { width: 10px; height: 2px; margin: auto; background: #cdbba7; }
-#matrix tfoot td { padding: 12px 0 0 !important; }
+#matrix tfoot td { padding: 10px 0 0 !important; }
 #matrix tfoot b { display: none; }
 .pname, .cost { display: block; }
-.cost { margin-top: 2px; font-size: 15px; font-weight: 400; }
+.cost { margin-top: 1px; line-height: 1.1; font-size: 15px; font-weight: 400; }
 .cost b { font-size: 24px; letter-spacing: -.02em; }
 .cost:empty { display: none; }
-.pick { display: inline-block; margin-bottom: 3px; padding: 1px 10px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 550; }
+.pick { display: inline-block; margin-bottom: 1px; padding: 0 10px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 550; }
 [data-show="1"] .pick { background: #f7dfb4; color: #35261a; }
 #matrix .soon { stroke: #a08a74; stroke-width: 1.6; }
 #matrix .heads td { padding-bottom: 6px; vertical-align: bottom; font-size: 14px; color: var(--soft); }
 .key { display: none; }
-#matrix .btn { justify-content: center; width: 100%; min-height: 44px; padding: 6px 8px; font-size: 16px; text-align: center; }
+#matrix .btn { justify-content: center; width: 100%; min-height: 40px; padding: 4px 8px; font-size: 16px; line-height: 1.15; text-align: center; }
 [data-show="0"] td:nth-child(2):has(svg), [data-show="1"] td:nth-child(3):has(svg), [data-show="2"] td:nth-child(4):has(svg) { border-color: var(--dye) !important; background: var(--tint) !important; }
 [data-show="0"] .heads > :nth-child(2), [data-show="1"] .heads > :nth-child(3), [data-show="2"] .heads > :nth-child(4) { background: var(--dye); color: #fff; }
 
 /* the package the reader points at fills the bottle */
-.stage-b { order: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 10px; overflow: hidden; padding: 20px 12px 0; border-radius: 12px; background: radial-gradient(circle at 38% 34%, #fffaf2, #f1e3d2 48%, #d9c3aa); }
+.stage-b { order: 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; gap: 12px; overflow: hidden; padding: 12px 12px 0; border-radius: 12px; background: radial-gradient(circle at 38% 34%, #fffaf2, #f1e3d2 48%, #d9c3aa); }
 html:not(.js) .stage-b { display: none; }
-.says { display: grid; gap: 10px; justify-items: center; text-align: center; }
-#cheer { min-height: 2.3em; color: #7a4a1e; font: 400 clamp(20px, 1.65vw, 32px)/1.15 Mynerve, 'Segoe Print', cursive; rotate: -4deg; text-wrap: balance; }
-#shown { min-height: 1.2em; display: grid; place-items: center; font-size: clamp(20px, 1.6vw, 26px); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; text-align: center; text-wrap: balance; }
+/* The price card: a name, two lines, and the amounts in one column. */
+.deal { width: 100%; padding: 12px 14px 5px; border: 1px solid #c4a982; border-radius: 6px; background: #fff; }
+.deal[hidden] { display: none; }
+.deal h3 { margin: 0; padding-bottom: 9px; font-size: clamp(17px, 1.45vw, 21px); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.deal p { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.25; }
+.deal small { display: block; font-size: 14px; color: var(--soft); }
+.deal b { font-size: clamp(20px, 1.6vw, 24px); font-weight: 600; letter-spacing: -.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#cheer { min-height: 2.3em; display: grid; align-items: center; text-align: center; color: #7a4a1e; font: 400 clamp(20px, 1.6vw, 30px)/1.15 Mynerve, 'Segoe Print', cursive; rotate: -4deg; text-wrap: balance; }
 /* It takes the height it finds, and never asks for more. */
 .bottle { display: block; width: 100%; height: 0; min-height: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* An offer on the foot of the bottle, low enough to leave the level in sight. */
-.ticket { position: relative; display: grid; gap: 3px; justify-items: center; width: min(100%, 228px); margin: -78px 0 16px; padding: 11px 10px 12px; border-radius: 6px; outline: 1.5px dashed #c79a5b; outline-offset: -5px; background: #fffaf0; box-shadow: 0 10px 22px -6px rgb(60 40 20 / .45); font-size: 15px; line-height: 1.2; text-align: center; rotate: -3deg; }
-.ticket[hidden] { display: none; }
-.ticket em { font-style: normal; font-weight: 550; }
-.ticket b { font-size: 25px; letter-spacing: -.02em; }
-.ticket strong { white-space: nowrap; padding: 2px 11px; border-radius: 12px; background: #f3d29a; font-size: 14.5px; font-weight: 600; }
-.ticket small { font-size: 14px; color: var(--soft); }
 .bulb { transform-box: fill-box; transform-origin: 50% 100%; }
 .glow { opacity: calc(var(--full, 0) * .85); }
 .marks path { opacity: .3; transition: opacity .4s, stroke-width .4s; }
@@ -402,40 +401,39 @@ details[open]::details-content { height: auto; }
   .cal { aspect-ratio: auto; height: 340px; }
 }
 @media (max-width: 1100px) {
-  .shop { grid-template-columns: minmax(0, 1fr) 160px; }
+  .shop { grid-template-columns: minmax(0, 1fr) 176px; }
   #matrix tr > :not(:first-child) { padding: 0 4px; }
   #matrix .more { display: none; }
-  .fit { --rest: 276px; }
-  #cheer { font-size: 20px; }
-  #shown { min-height: 2.4em; }
-  .ticket { margin-top: -44px; padding-inline: 8px; font-size: 14px; }
-  .ticket b { display: block; }
-  .ticket strong { font-size: 13.5px; }
+  .fit { --rest: 246px; }
+  .stage-b { padding: 8px 8px 0; }
+  .deal { padding-inline: 8px; }
+  .deal p { gap: 4px; font-size: 14px; white-space: nowrap; }
+  .deal h3 { font-size: 16px; }
+  .deal small { font-size: 13px; }
+  .deal b { font-size: 18px; }
+  #cheer { font-size: 19px; }
   #matrix .btn { padding-inline: 4px; font-size: 14px; }
 }
 @media (min-width: 601px) and (max-width: 1180px) {
 }
 @media (max-width: 760px) {
-  .fit { --rest: 354px; --row: clamp(20px, (100svh - var(--rest)) / 15, 42px); gap: 6px; padding-block: 8px; }
-  .fit .intro { min-height: 34px; }
+  .fit { --rest: 325px; --row: clamp(20px, (100svh - var(--rest)) / 15, 42px); gap: 5px; padding-block: 6px; }
+  .fit .intro { min-height: 30px; }
   .fit .intro p { display: none; }
   .fit h2 { font-size: 26px; }
   .shop { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .stage-b { order: 0; height: 122px; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 66px; gap: 2px 8px; align-items: center; justify-items: start; padding: 6px 12px 0 14px; }
+  .stage-b { order: 0; height: 113px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 62px; gap: 0 10px; align-items: center; justify-items: start; padding: 6px 10px 0 6px; }
+  .deal { padding: 5px 10px 2px; }
+  .deal h3 { padding-bottom: 3px; font-size: 15px; }
+  .deal p { padding: 2px 0; font-size: 13.5px; white-space: nowrap; }
+  .deal small { display: inline; margin-left: 6px; font-size: 13px; }
+  .deal b { font-size: 16px; }
   .bottle { grid-area: 1 / 2 / 3; }
-  /* Beside the bottle, where there is room to read it. */
-  .ticket { grid-area: 2 / 1; grid-template-columns: auto auto; gap: 1px 6px; align-items: center; justify-items: start; width: auto; margin: 0 0 9px; padding: 7px 10px 8px; font-size: 13px; white-space: nowrap; text-align: left; rotate: -1.5deg; }
-  .ticket em { grid-column: 1 / -1; line-height: 1.1; }
-  .ticket b { display: inline; font-size: 18px; }
-  .ticket strong { padding: 1px 7px; font-size: 12.5px; }
-  .ticket small { grid-column: 1 / -1; font-size: 13px; }
-  .says { gap: 2px; justify-items: start; text-align: left; }
-  #shown { justify-items: start; min-height: 0; font-size: 19px; text-align: left; }
-  #cheer { min-height: 0; font-size: clamp(14px, 4.15vw, 18px); white-space: nowrap; rotate: -2deg; transform-origin: 0 50%; }
+  #cheer { min-height: 0; font-size: clamp(14px, 4.15vw, 18px); white-space: nowrap; padding-left: 6px; rotate: -1deg; transform-origin: 0 50%; }
   #matrix { --gap: 5px; display: block; }
   #matrix :is(thead, tbody) { display: table; width: 100%; table-layout: fixed; }
   #matrix :is(thead, tbody) tr > :not(:first-child) { width: 50px; padding: 0; }
-  #matrix .heads > * { height: 84px; }
+  #matrix .heads > * { height: 78px; }
   #matrix .heads th { padding-block: 3px !important; font-size: 13px; line-height: 1.12; letter-spacing: -.02em; vertical-align: bottom; }
   .pname { margin-inline: -4px; font-size: 12.5px; letter-spacing: -.035em; }
   .cost { margin-top: 1px; font-size: 11.5px; }
@@ -478,9 +476,4 @@ details[open]::details-content { height: auto; }
 }
 @media (max-width: 350px) {
   #matrix [scope="row"] { white-space: normal; }
-}
-@media (max-width: 380px) {
-  .ticket { gap: 1px 5px; padding-inline: 9px; font-size: 12.5px; letter-spacing: -.02em; }
-  .ticket b { font-size: 16px; }
-  .ticket strong { padding-inline: 6px; font-size: 12px; }
 }
