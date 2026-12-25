@@ -226,13 +226,15 @@ void main(){
     const rise = new IntersectionObserver((entries) => entries.forEach((x) => {
       if (!x.isIntersecting) return
       rise.unobserve(x.target)
+      x.target.classList.remove('wait')
       all('.word > span', x.target).forEach((word, i) => word.animate(
         [{ translate: '0 110%', rotate: '6deg' }, { translate: '0 0', rotate: '0deg' }],
         { duration: 700, delay: i * 45, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' },
       ))
-    }))
+    }), { rootMargin: '9999px 0px -9% 0px' })
     all('h1, h2').forEach((heading) => {
       heading.innerHTML = heading.textContent.split(' ').map((w) => `<span class="word"><span>${w}</span></span>`).join(' ')
+      heading.classList.add('wait')
       rise.observe(heading)
     })
   }
@@ -365,20 +367,12 @@ void main(){
   const story = document.querySelector('.story')
   const beats = all('.beats li')
   const cards = all('.reel .card')
-  /** Scrolls the phone to a card. */
-  function roll(to) {
-    const phone = cards[0].parentElement
-    cards.forEach((x, k) => { x.inert = k !== to })
-    phone.style.setProperty('--at', to)
-    phone.classList.add('rolls')
-    phone.classList.toggle('first', to < 2)
-    clearTimeout(rolling)
-    rolling = setTimeout(() => phone.classList.remove('rolls'), 1000)
-  }
   let beat = -1
-  let rolling = 0
-  let signing = 0
-  // The card each step stops at. The last one stops at the consent first, and then goes on to the signature.
+  let stop = -1
+  // Which step tells about each card. The last step has two cards: the consent and the signature.
+  const STEP = [0, 1, 2, 3, 3]
+  const SIGN = 4
+  const phone = cards[0].parentElement
   // On a small screen the heading and its paragraph scroll away before the steps begin.
   let head = 0
   function measure() {
@@ -386,23 +380,21 @@ void main(){
     head = innerWidth <= 980 ? Math.max(0, Math.round(ol.getBoundingClientRect().top - story.querySelector('.pin').getBoundingClientRect().top - 24)) : 0
     story.style.setProperty('--head', `${head}px`)
   }
-  const STOPS = [0, 1, 2, 3]
-  const SIGN = 4
-  function tell(i) {
+  /** `at` is the card in sight. */
+  function tell(at) {
+    if (at === stop) return
+    stop = at
+    cards.forEach((x, k) => { x.inert = k !== at })
+    phone.classList.toggle('first', at < 2)
+    const i = STEP[at]
     if (i === beat) return
     beat = i
     beats.forEach((x, k) => { x.classList.toggle('now', k === i); x.firstElementChild.setAttribute('aria-expanded', String(k === i)) })
-    clearTimeout(signing)
-    roll(calm && i === 3 ? SIGN : STOPS[i])
     document.querySelector('.qr').classList.toggle('gone', i !== 1)
-    if (i === 3) signing = setTimeout(() => {
-      roll(SIGN)
-      signing = setTimeout(hint, 1000)
-    }, calm ? 0 : 2300)
   }
   beats.forEach((x, i) => x.firstElementChild.addEventListener('click', () => {
     const top = story.getBoundingClientRect().top + scrollY
-    scrollTo({ top: top + head + (story.offsetHeight - innerHeight - head) * (i + .5) / beats.length })
+    scrollTo({ top: top + head + (story.offsetHeight - innerHeight - head) * (STEP.lastIndexOf(i) + .5) / cards.length })
   }))
   /* A small page to rebuild. Rows from top to bottom, one or two pieces in each; everything always fits the same sheet. */
   const plan = document.querySelector('.plan')
@@ -603,12 +595,14 @@ void main(){
     const build = new IntersectionObserver(([x]) => {
       if (!x.isIntersecting) return
       build.disconnect()
+      plan.classList.remove('wait')
       bits.forEach((bit, i) => bit.animate(
         [{ translate: `${i % 2 ? 130 : -130}px -60px`, rotate: `${i % 2 ? 9 : -9}deg`, opacity: 0 }, { translate: '0 0', rotate: '0deg', opacity: 1 }],
         { duration: 750, delay: 150 + i * 190, easing: 'cubic-bezier(.2, .9, .3, 1.1)', fill: 'backwards' },
       ))
       setTimeout(() => guide.play(plan, .6, page, show, settle), 1700)
     }, { threshold: .35 })
+    plan.classList.add('wait')
     build.observe(plan)
 
     // Then a hand shows, once, that the pieces can be moved and resized. The first touch of the reader ends it.
@@ -662,23 +656,65 @@ void main(){
     }
   }
   const steps = document.querySelector('.start ol')
-  let due = false
-  function scrub() {
-    due = false
+  /* The page moves in jumps, one for each notch of the wheel. What follows it glides to where the scroll says,
+     and once the scroll rests the phone goes on to the nearest card, so that it never stays between two. */
+  const [HOLD, GLIDE] = [.1, 150]
+  let [roll, line] = [null, 0] // what is shown now
+  let [rollTo, lineTo] = [0, 0]
+  let gliding = 0
+  let ticked = 0
+  let rest = 0
+  function look() {
     const s = story.getBoundingClientRect()
-    tell(clamp(Math.floor((-s.top - head) / (s.height - innerHeight - head) * beats.length), 0, beats.length - 1))
-    if (calm) return
+    const x = clamp((-s.top - head) / (s.height - innerHeight - head)) * cards.length
+    const near = clamp(Math.round(x), 1, cards.length - 1)
+    const t = clamp((x - near + .5 - HOLD) / (1 - 2 * HOLD))
+    rollTo = near - 1 + t * t * (3 - 2 * t)
+    tell(clamp(Math.floor(x), 0, cards.length - 1))
     const o = steps.getBoundingClientRect()
-    const p = clamp((innerHeight * .85 - o.top) / Math.max(innerHeight * .4, o.height))
-    steps.style.setProperty('--p', p)
-    ;[...steps.children].forEach((x, i) => x.classList.toggle('on', p > i / steps.children.length + .02))
+    lineTo = clamp((innerHeight * .85 - o.top) / Math.max(innerHeight * .4, o.height))
   }
-  const ask = () => { if (!due) due = true, requestAnimationFrame(scrub) }
-  addEventListener('scroll', ask, { passive: true })
-  addEventListener('resize', () => { measure(); ask() })
-  document.fonts.ready.then(() => { measure(); ask() })
+  function paint() {
+    phone.style.setProperty('--at', roll.toFixed(4))
+    if (calm) return
+    steps.style.setProperty('--p', line.toFixed(4))
+    ;[...steps.children].forEach((x, i) => x.classList.toggle('on', line > i / steps.children.length + .02))
+  }
+  function glide(now) {
+    const part = 1 - Math.exp(-Math.min(50, now - ticked) / GLIDE)
+    ticked = now
+    roll += (rollTo - roll) * part
+    line += (lineTo - line) * part
+    const moving = Math.abs(rollTo - roll) > .001
+    phone.classList.toggle('rolls', moving && Math.abs(rollTo - roll) > .02)
+    if (!moving) roll = rollTo
+    if (Math.abs(lineTo - line) < .001) line = lineTo
+    paint()
+    gliding = moving || line !== lineTo ? requestAnimationFrame(glide) : 0
+    if (roll === SIGN) hint()
+  }
+  function keepUp() {
+    look()
+    if (calm || roll === null) {
+      ;[roll, line] = [stop, lineTo]
+      paint()
+      if (stop === SIGN) hint()
+    }
+    if (calm) return
+    clearTimeout(rest)
+    rest = setTimeout(() => { rollTo = stop; go() }, 170)
+    go()
+  }
+  function go() {
+    if (gliding) return
+    ticked = performance.now()
+    gliding = requestAnimationFrame(glide)
+  }
+  addEventListener('scroll', keepUp, { passive: true })
+  addEventListener('resize', () => { measure(); keepUp() })
+  document.fonts.ready.then(() => { measure(); keepUp() })
   measure()
-  scrub()
+  keepUp()
 
   /* ---------- calendar: five hours, two people, half-hour steps ---------- */
   const STAFF = ['Ρένα', 'Θάνος']
