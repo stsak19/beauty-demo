@@ -91,6 +91,24 @@ header { gap: 12px; padding-block: 8px; }
 /* a website */
 .m-page > div { display: grid; gap: 14px; padding: 22px 22px 24px; border-radius: 28px; background: var(--card); }
 .m-page h2 { font-size: 28px; }
+/* The visitor's idea in handwriting over a sketch, and the finished page in our type. */
+@property --cut { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --draw { syntax: '<number>'; inherits: true; initial-value: 0; }
+.vision { display: grid; gap: clamp(18px, 2vw, 30px); padding: clamp(26px, 3.2vw, 52px); border-radius: 28px; background: var(--dark); color: #fff; }
+.dream { color: #f0d3ab; font: 400 clamp(30px, 3.1vw, 50px)/1.05 Mynerve, 'Segoe Print', cursive; rotate: -2deg; }
+.real { font-size: clamp(25px, 2.5vw, 40px); font-weight: 600; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+.turn { position: relative; display: grid; }
+.turn svg { grid-area: 1 / 1; display: block; width: 100%; }
+.rough { fill: none; stroke: #f0d3ab; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: var(--draw); }
+.done { clip-path: inset(0 0 0 var(--cut)); }
+.rough { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.turn::after { content: ''; position: absolute; top: -8px; bottom: -8px; left: var(--cut); width: 3px; margin-left: -1.5px; border-radius: 3px; background: #f0d3ab; }
+.vision.waits { --draw: 1; --cut: 100%; }
+.vision.waits .turn::after { opacity: 0; }
+.vision.drawn { animation: draw 1.5s .2s ease-in-out both, become 3.2s 1.7s ease-in-out both; }
+.vision.drawn .turn::after { opacity: 1; transition: opacity .3s 1.6s; }
+@keyframes draw { from { --draw: 1; } to { --draw: 0; } }
+@keyframes become { 0% { --cut: 100%; } 55%, 68% { --cut: 0%; } 100% { --cut: 50%; } }
 .m-page .vision { margin: 8px 0 4px; padding: 26px 20px 28px; gap: 20px; border-radius: 24px; }
 .dream { font-size: clamp(27px, 7.9vw, 34px); }
 .real { font-size: clamp(24px, 6.8vw, 30px); }
@@ -182,4 +200,8 @@ footer a { padding: 13px 0; }
   .m-pack .m-hand { font-size: 21px; }
   .m-pack ul { font-size: 16px; }
   .m-pack li span { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vision { --draw: 0 !important; --cut: 50% !important; }
+  .vision .turn::after { opacity: 1 !important; }
 }
