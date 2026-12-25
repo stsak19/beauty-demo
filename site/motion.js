@@ -947,6 +947,18 @@ void main(){
     if (!calm) $('cheer').animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], { duration: 800, delay: 150, fill: 'backwards', easing: 'ease-out' })
   }
   cheer('Γεμίστε το!')
+  // The offer that hangs on the bottle: the year with the months it saves, and the setup. Before a choice it shows the package we suggest.
+  const PRICES = ['form', 'page', 'full'].map((x) => window.SITE.prices[x])
+  const SUGGESTED = 1
+  function hang(pack) {
+    const price = PRICES[pack]
+    $('ticket').hidden = !price
+    if (!price) return
+    const free = 12 - price.year / price.month
+    $('ticket').innerHTML = `<em>${names[pack]}</em><span><b>${price.year} €</b> τον χρόνο</span>${free > 0 && Number.isInteger(free) ? `<strong>${free === 1 ? '1 μήνας' : `${free} μήνες`} δώρο</strong>` : ''}<small>Στήσιμο ${price.setup} €, μία φορά</small>`
+    if (!calm) $('ticket').animate({ rotate: ['-9deg', '1deg', '-3deg'], scale: [.86, 1.04, 1] }, { duration: 520, easing: 'ease-out' })
+  }
+  hang(SUGGESTED)
   $('shown').textContent = matchMedia('(hover: none)').matches ? 'Πατήστε ένα πακέτο' : 'Δείξτε ένα πακέτο'
   /** The package under the mouse, the finger or the focus. */
   function show(e) {
@@ -956,6 +968,7 @@ void main(){
     matrix.dataset.show = pack
     $('shown').textContent = names[pack]
     cheer(CHEERS[pack])
+    hang(pack)
     if (!calm) $('shown').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
     fill()
   }
