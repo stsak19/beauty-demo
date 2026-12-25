@@ -244,8 +244,8 @@ footer a { padding: 8px 0; }
 .reel .phone::after { content: ''; position: absolute; z-index: 2; right: 4px; top: 3%; width: 4px; height: 22%; border-radius: 2px; background: rgb(43 33 26 / .5); translate: 0 calc(var(--at, 0) * 82%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .reel .phone.rolls::after { opacity: 1; }
 /* The menu at the bottom of the phone stays put while the sheet scrolls behind it. */
-.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=46) bottom / 100% auto; pointer-events: none; }
-.reel .phone.first::before { background-image: url(img/home.webp?v=46); }
+.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=47) bottom / 100% auto; pointer-events: none; }
+.reel .phone.first::before { background-image: url(img/home.webp?v=47); }
 .card img { width: 100%; height: 100%; }
 #pad { position: absolute; left: 9.6%; top: 39.95%; width: 80.8%; height: 12.8%; touch-action: none; cursor: crosshair; }
 #pad.inked { background: #fff; }
@@ -290,8 +290,7 @@ footer a { padding: 8px 0; }
 .when small:empty { display: none; }
 .shop { grid-column: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 /* One family of cards. The suggested one is the only dark one, and that alone sets it apart. */
-.offer { --quiet: var(--soft); --mark: #96765a; position: relative; display: flex; flex-direction: column; padding: clamp(20px, 3.7vh, 38px) clamp(15px, 1.5vw, 32px); border-radius: 26px; background: #f8f4ef; transition: background .35s; }
-[data-show="0"] .offer[data-plan="0"], [data-show="2"] .offer[data-plan="2"] { background: #f1e9e0; }
+.offer { --quiet: var(--soft); --mark: #96765a; position: relative; display: flex; flex-direction: column; padding: clamp(20px, 3.7vh, 38px) clamp(15px, 1.5vw, 32px); border-radius: 26px; background: #f8f4ef; transition: background .35s, translate .45s cubic-bezier(.2, .9, .3, 1.25), box-shadow .45s; }
 .offer:nth-child(2) { --quiet: #d9c8b6; --mark: #dfb27d; background: #3b2a20; color: #fff; }
 .offer h3 { margin: 0; font-size: clamp(17px, 1.4vw, 21px); font-weight: 550; line-height: 1.25; letter-spacing: -.01em; }
 .offer p { margin: 0; }
@@ -306,6 +305,17 @@ footer a { padding: 8px 0; }
 .offer .btn:hover { background: var(--ink); color: #fff; }
 .offer:nth-child(2) .btn { background: #f0d3ab; color: #35261a; box-shadow: none; }
 .offer:nth-child(2) .btn:hover { background: #fff; }
+/* The card under the mouse, or the clicked one, rises and its button lights up. */
+@media (min-width: 761px) {
+  :is([data-show="0"] [data-plan="0"], [data-show="1"] [data-plan="1"], [data-show="2"] [data-plan="2"]).offer { z-index: 1; translate: 0 -10px; background: #f3e8db; box-shadow: 0 2px 6px rgb(60 40 20 / .06), 0 26px 44px -14px rgb(60 40 20 / .3); }
+  [data-show="1"] .offer:nth-child(2) { background: #4d3628 !important; box-shadow: 0 30px 48px -14px rgb(43 28 18 / .62) !important; }
+  /* keeps the mouse on the card where its lower edge was */
+  [data-show] .offer::after { content: ''; position: absolute; inset: 100% 0 -12px; }
+  :is([data-show="0"] [data-plan="0"], [data-show="2"] [data-plan="2"]).offer .btn { background: var(--ink); color: #fff; }
+  :is([data-show="0"] [data-plan="0"], [data-show="2"] [data-plan="2"]).offer .btn:hover { background: var(--dye); }
+  [data-show="1"] .offer:nth-child(2) .btn { background: #ffe3bd; }
+}
+@media (prefers-reduced-motion: reduce) { .offer { translate: none !important; transition: none; } }
 .lead { font-size: 14.5px; color: var(--quiet); }
 .offer ul { display: grid; gap: clamp(8px, 1.5vh, 15px); margin: clamp(9px, 1.6vh, 15px) 0 0; padding: 0; list-style: none; font-size: clamp(15px, 1.06vw, 17px); line-height: 1.3; }
 .offer li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; align-items: center; }

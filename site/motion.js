@@ -890,9 +890,9 @@ void main(){
   }
 
   /* ---------- packages ---------- */
-  // The bottle is nearly empty until the reader points at a package. Then it goes to the level of that one and stays there.
+  // The bottle is empty until the reader points at a package. It empties again when the mouse leaves, unless one was clicked.
   const bottle = document.querySelector('.bottle')
-  const EMPTY = 294
+  const EMPTY = 318 // just under the inside of the glass
   const LEVELS = [259, 209, 162]
   const goal = (pack) => LEVELS[pack] ?? EMPTY
   let chosen = -1
@@ -945,26 +945,49 @@ void main(){
     $('cheer').textContent = text
     if (!calm) $('cheer').animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], { duration: 800, delay: 150, fill: 'backwards', easing: 'ease-out' })
   }
-  cheer('Δείξτε ένα πακέτο και γεμίστε το!')
-  /** The package under the mouse, the finger or the focus. */
+  const ASK = 'Γέμισέ με!'
+  const narrow = matchMedia('(max-width: 760px)')
+  let picked = -1
+  let leaving = 0
+  /** Shows a package, or none with -1. */
   function show(pack) {
+    clearTimeout(leaving)
     if (pack === chosen) return
     chosen = pack
-    plans.dataset.show = pack
-    all('.tabs button', plans).forEach((x, i) => x.setAttribute('aria-pressed', i === pack))
-    cheer(CHEERS[pack])
+    if (pack < 0) delete plans.dataset.show
+    else plans.dataset.show = pack
+    // On a phone the suggested package is on screen before anyone has touched one.
+    all('.tabs button', plans).forEach((x, i) => x.setAttribute('aria-pressed', i === (pack < 0 ? 1 : pack)))
+    cheer(CHEERS[pack] ?? ASK)
     fill()
   }
-  const pointAt = (e) => {
-    const plan = e.target.closest('[data-plan]')
-    if (plan) show(Number(plan.dataset.plan))
+  const packOf = (target) => Number(target.closest('[data-plan]')?.dataset.plan ?? -1)
+  // The short wait lets the mouse cross from one card to the next without emptying the bottle.
+  const leave = () => {
+    clearTimeout(leaving)
+    leaving = setTimeout(show, 160, picked)
   }
-  plans.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') pointAt(e) })
-  plans.addEventListener('click', pointAt)
-  plans.addEventListener('focusin', pointAt)
-  // A phone shows one package at a time, and starts with the one we suggest.
-  if (matchMedia('(max-width: 760px)').matches) show(1)
-  wake() // draws the little that is in it
+  plans.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return
+    const pack = packOf(e.target)
+    pack < 0 ? leave() : show(pack)
+  })
+  plans.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leave() })
+  plans.addEventListener('focusin', (e) => {
+    const pack = packOf(e.target)
+    if (pack >= 0 && e.target.matches(':focus-visible')) show(pack)
+  })
+  plans.addEventListener('focusout', leave)
+  // A click keeps a package chosen, and a second click on its card lets it go.
+  plans.addEventListener('click', (e) => {
+    const pack = packOf(e.target)
+    if (pack < 0) return
+    picked = pack === picked && !narrow.matches && !e.target.closest('a, button') ? -1 : pack
+    show(pack)
+  })
+  cheer(ASK)
+  all('.tabs button', plans).forEach((x, i) => x.setAttribute('aria-pressed', i === 1))
+  wake()
 
   /* ---------- the made-to-measure card shines ---------- */
   {
