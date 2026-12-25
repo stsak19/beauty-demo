@@ -379,6 +379,13 @@ void main(){
   let rolling = 0
   let signing = 0
   // The card each step stops at. The last one stops at the consent first, and then goes on to the signature.
+  // On a small screen the heading and its paragraph scroll away before the steps begin.
+  let head = 0
+  function measure() {
+    const ol = story.querySelector('.beats')
+    head = innerWidth <= 980 ? Math.max(0, Math.round(ol.getBoundingClientRect().top - story.querySelector('.pin').getBoundingClientRect().top - 24)) : 0
+    story.style.setProperty('--head', `${head}px`)
+  }
   const STOPS = [0, 1, 2, 3]
   const SIGN = 4
   function tell(i) {
@@ -395,7 +402,7 @@ void main(){
   }
   beats.forEach((x, i) => x.firstElementChild.addEventListener('click', () => {
     const top = story.getBoundingClientRect().top + scrollY
-    scrollTo({ top: top + (story.offsetHeight - innerHeight) * (i + .5) / beats.length })
+    scrollTo({ top: top + head + (story.offsetHeight - innerHeight - head) * (i + .5) / beats.length })
   }))
   /* A small page to rebuild. Rows from top to bottom, one or two pieces in each; everything always fits the same sheet. */
   const plan = document.querySelector('.plan')
@@ -659,7 +666,7 @@ void main(){
   function scrub() {
     due = false
     const s = story.getBoundingClientRect()
-    tell(clamp(Math.floor(-s.top / (s.height - innerHeight) * beats.length), 0, beats.length - 1))
+    tell(clamp(Math.floor((-s.top - head) / (s.height - innerHeight - head) * beats.length), 0, beats.length - 1))
     if (calm) return
     const o = steps.getBoundingClientRect()
     const p = clamp((innerHeight * .85 - o.top) / Math.max(innerHeight * .4, o.height))
@@ -668,7 +675,9 @@ void main(){
   }
   const ask = () => { if (!due) due = true, requestAnimationFrame(scrub) }
   addEventListener('scroll', ask, { passive: true })
-  addEventListener('resize', ask)
+  addEventListener('resize', () => { measure(); ask() })
+  document.fonts.ready.then(() => { measure(); ask() })
+  measure()
   scrub()
 
   /* ---------- calendar: five hours, two people, half-hour steps ---------- */
