@@ -26,7 +26,14 @@
   /* packages: a quote opens the message with that package in it */
   const PACKS = ['το πακέτο «Φόρμα»', 'το πακέτο «Φόρμα + Σελίδα»', 'το πακέτο «Πλήρες»', 'κάτι εξατομικευμένο', 'μια ιστοσελίδα για την επιχείρησή μου']
   const CUSTOM = 3
-  document.querySelectorAll('[data-price]').forEach((x) => { x.textContent = site.prices[x.dataset.price] })
+  document.querySelectorAll('[data-price]').forEach((x) => {
+    const [name, what] = x.dataset.price.split('.')
+    const euros = site.prices[name]?.[what]
+    if (!euros) return
+    x.innerHTML = what === 'month' ? `<b>${euros} €</b> τον μήνα` : `${euros} €`
+    $('vat').hidden = false
+  })
+  if ($('vat').hidden) document.querySelectorAll('.money').forEach((x) => x.remove())
   let pack = Number(keep.read('pack') ?? -1) // -1: none asked for yet
   let edited = false
   const want = () => `με ενδιαφέρει ${PACKS[pack] ?? 'η εφαρμογή σας'}`

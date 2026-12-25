@@ -244,8 +244,8 @@ footer a { padding: 8px 0; }
 .reel .phone::after { content: ''; position: absolute; z-index: 2; right: 4px; top: 3%; width: 4px; height: 22%; border-radius: 2px; background: rgb(43 33 26 / .5); translate: 0 calc(var(--at, 0) * 82%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .reel .phone.rolls::after { opacity: 1; }
 /* The menu at the bottom of the phone stays put while the sheet scrolls behind it. */
-.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=38) bottom / 100% auto; pointer-events: none; }
-.reel .phone.first::before { background-image: url(img/home.webp?v=38); }
+.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=39) bottom / 100% auto; pointer-events: none; }
+.reel .phone.first::before { background-image: url(img/home.webp?v=39); }
 .card img { width: 100%; height: 100%; }
 #pad { position: absolute; left: 9.6%; top: 39.95%; width: 80.8%; height: 12.8%; touch-action: none; cursor: crosshair; }
 #pad.inked { background: #fff; }
@@ -275,24 +275,31 @@ footer a { padding: 8px 0; }
 .slot:focus-visible { outline-color: var(--ink); }
 
 .shop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 290px); gap: 20px clamp(20px, 3.4vw, 52px); }
-/* The packages stand one under the other, each in a frame of its own. What a package adds to the one before it is bolder. */
-#matrix { display: grid; gap: 18px; }
-.pack { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border: 2px solid #bfa78e; border-radius: 12px; overflow: clip; transition: border-color .3s, background .3s; }
-.pack::before { content: ''; grid-area: 1 / 1 / 2 / -1; align-self: stretch; background: var(--sand); transition: background .3s; }
-.pack h3 { grid-area: 1 / 1; margin: 0; padding: 18px 24px; font-size: clamp(21px, 1.9vw, 26px); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; transition: color .3s; }
-.pack p { grid-area: 2 / 1 / 3 / -1; padding: 16px 24px 0; font-weight: 550; }
-.pack p:empty { display: none; }
-.pack .btn { grid-area: 1 / 2; justify-content: center; margin-right: 14px; min-height: 46px; padding: 8px 20px; font-size: 16px; }
-.pack ul { grid-area: 3 / 1 / 4 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; padding: 22px 24px 24px; }
-.pack li { display: grid; grid-template-columns: 21px minmax(0, 1fr); gap: 11px; align-items: start; line-height: 1.35; }
-.pack .new { font-weight: 600; }
-.pack small { display: block; font-size: 14px; font-weight: 350; color: var(--soft); }
-.pack svg { width: 21px; margin-top: 1px; fill: none; stroke: var(--dye); stroke-width: 2.6; }
-.pack.seen { border-color: var(--dye); background: var(--tint); }
-.pack.seen::before { background: var(--dye); }
-.pack.seen h3 { color: #fff; }
-.pack.seen .btn { background: #fff; color: var(--deep); }
-.pack.seen .btn:hover { background: var(--sand); }
+/* Thin lines tell the rows and the packages apart, and one goes around them all. */
+#matrix { --rule: 1px solid #c4ae96; width: 100%; border: 1.5px solid #ab9177; border-radius: 12px; border-collapse: separate; border-spacing: 0; table-layout: fixed; overflow: clip; }
+#matrix tr > :not(:first-child) { border-left: var(--rule); }
+#matrix tr > :not(:first-child) { width: 23%; padding: 0 14px; text-align: center; transition: background .3s; }
+#matrix thead th { height: 112px; font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; line-height: 1.2; transition: background .3s, color .3s; }
+#matrix tbody tr > * { height: 58px; border-top: var(--rule); }
+#matrix tbody th { padding: 9px 12px 9px 18px; font-weight: 400; line-height: 1.3; text-align: left; }
+#matrix small { display: block; font-size: 14px; color: var(--soft); }
+#matrix svg { display: block; width: 21px; margin: auto; fill: none; stroke: var(--dye); stroke-width: 2.6; }
+#matrix td > [role] { display: block; }
+#matrix td > span[role] { width: 10px; height: 2px; margin: auto; background: #cdbba7; }
+#matrix tfoot td { padding-block: 22px !important; border-top: var(--rule); }
+#matrix tfoot b { display: none; }
+.pname, .cost { display: block; }
+.cost { margin-top: 6px; font-size: 15px; font-weight: 400; }
+.cost b { font-size: 25px; letter-spacing: -.02em; }
+.cost:empty { display: none; }
+.money td { font-weight: 550; }
+.pick { display: inline-block; margin-bottom: 7px; padding: 4px 11px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 550; }
+[data-show="1"] .pick { background: #f7dfb4; color: #35261a; }
+#matrix .soon { stroke: #a08a74; stroke-width: 1.6; }
+.vat { margin-top: -14px; font-size: 15px; color: var(--soft); }
+#matrix .btn { justify-content: center; width: 100%; min-height: 48px; padding: 8px 10px; font-size: 16px; text-align: center; }
+[data-show="0"] tr > :nth-child(2), [data-show="1"] tr > :nth-child(3), [data-show="2"] tr > :nth-child(4) { background: var(--tint); }
+[data-show="0"] thead :nth-child(2), [data-show="1"] thead :nth-child(3), [data-show="2"] thead :nth-child(4) { background: var(--dye) !important; color: #fff; }
 
 /* the package the reader points at fills the bottle */
 .stage-b { position: sticky; top: 24px; order: 1; align-self: start; min-height: min(640px, 100vh - 48px); display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 14px; overflow: hidden; padding: 28px 16px 0; border-radius: 12px; background: radial-gradient(circle at 38% 34%, #fffaf2, #f1e3d2 48%, #d9c3aa); }
@@ -375,24 +382,37 @@ details[open]::details-content { height: auto; }
 }
 @media (max-width: 1100px) {
   .shop { grid-template-columns: minmax(0, 1fr) 200px; }
-  .pack ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #matrix tr > :not(:first-child) { padding: 0 6px; }
   #cheer { font-size: 20px; }
+  #matrix .btn { padding-inline: 4px; font-size: 14px; }
 }
 @media (min-width: 601px) and (max-width: 1180px) {
 }
 @media (max-width: 760px) {
-  .shop { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  #matrix { gap: 16px; }
-  .pack h3 { padding: 14px 18px; }
-  .pack ul { grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 18px 18px 4px; }
-  .pack p { padding-inline: 18px; }
-  .pack .btn { grid-area: 4 / 1 / 5 / -1; margin: 14px 18px 18px; }
-  .pack.seen .btn { background: var(--dye); color: #fff; }
+  .shop { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .stage-b { z-index: 2; top: 8px; order: 0; min-height: 0; position: sticky; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; justify-items: start; padding: 10px 18px 0; box-shadow: 0 10px 18px -10px rgb(60 40 20 / .35); }
   .says { gap: 8px; justify-items: start; text-align: left; }
   #shown { justify-items: start; font-size: 22px; text-align: left; }
   #cheer { font-size: clamp(17px, 5.1vw, 30px); rotate: -3deg; transform-origin: 0 50%; }
-  .bottle { width: 104px; }
+  /* Low, so that it leaves the packages most of the screen while it stays on top of them. */
+  .bottle { width: 70px; }
+  #matrix { display: block; }
+  #matrix :is(thead, tbody) { display: table; width: 100%; table-layout: fixed; }
+  #matrix :is(thead, tbody) tr > :not(:first-child) { width: 19%; padding: 0 2px; }
+  #matrix thead th { height: 96px; padding-block: 8px !important; font-size: 13.5px; vertical-align: bottom; }
+  .cost { font-size: 12.5px; }
+  .cost b { display: block; font-size: 20px; }
+  .pick { display: block; margin: 0 -3px 6px; padding: 3px 0; border-radius: 6px; font-size: 10px; letter-spacing: -.01em; }
+  #matrix tbody th { padding-left: 12px; }
+  .money td { font-size: 15px; }
+  #matrix tbody th { font-size: 16px; }
+  #matrix tbody tr > * { height: 62px; }
+  /* Three buttons side by side do not fit: each package gets a line. */
+  #matrix tfoot, #matrix tfoot tr { display: block; }
+  #matrix tfoot td:first-child { display: none; }
+  #matrix tfoot td:not(:first-child) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; width: auto; padding: 10px 10px 10px 14px !important; border-left: 0 !important; text-align: left; }
+  #matrix tfoot b { display: block; }
+  #matrix tfoot .btn { grid-area: 1 / 2; width: auto; padding-inline: 16px; font-size: 15px; }
 }
 @media (max-width: 600px) {
   .cal { height: 380px; }

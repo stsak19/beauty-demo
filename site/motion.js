@@ -939,8 +939,7 @@ void main(){
     wake()
   }
   const matrix = $('matrix')
-  const packs = all('.pack', matrix)
-  const names = packs.map((x) => x.querySelector('h3').textContent)
+  const names = all('.pname', matrix).map((x) => x.textContent)
   // A handwritten word on the bottle for each package, written in from the left.
   const CHEERS = ['Ωραία αρχή! Έχει κι άλλο.', 'Όσο περισσότερα, τόσο καλύτερα!', 'Γεμάτο ως πάνω!']
   const cheer = (text) => {
@@ -950,11 +949,11 @@ void main(){
   cheer('Γεμίστε το!')
   $('shown').textContent = matchMedia('(hover: none)').matches ? 'Πατήστε ένα πακέτο' : 'Δείξτε ένα πακέτο'
   /** The package under the mouse, the finger or the focus. */
-  const show = (e) => turnTo(packs.indexOf(e.target.closest('.pack')))
-  function turnTo(pack) {
+  function show(e) {
+    const pack = (e.target.closest('td, th')?.cellIndex ?? 0) - 1
     if (pack < 0 || pack === chosen) return
     chosen = pack
-    packs.forEach((x, i) => x.classList.toggle('seen', i === pack))
+    matrix.dataset.show = pack
     $('shown').textContent = names[pack]
     cheer(CHEERS[pack])
     if (!calm) $('shown').animate([{ translate: '0 60%', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' })
@@ -963,11 +962,6 @@ void main(){
   matrix.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(e) })
   matrix.addEventListener('click', show)
   matrix.addEventListener('focusin', show)
-  // Without a mouse, the package in the middle of the screen is the one the reader looks at.
-  if (matchMedia('(hover: none)').matches) {
-    const middle = new IntersectionObserver((entries) => entries.forEach((x) => { if (x.isIntersecting) turnTo(packs.indexOf(x.target)) }), { rootMargin: '-58% 0px -41% 0px' })
-    packs.forEach((x) => middle.observe(x))
-  }
   wake() // draws the little that is in it
 
   /* ---------- the made-to-measure card shines ---------- */

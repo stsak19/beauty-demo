@@ -4,6 +4,10 @@ window.SITE = {
   name: '',
   email: '',
   phone: '',
-  // Για παράδειγμα '49 € τον μήνα'. Κενό: «Τιμή με προσφορά».
-  prices: { form: '', page: '', full: '', custom: '' },
+  // Σε ευρώ, χωρίς ΦΠΑ: τον μήνα, τον χρόνο, και το στήσιμο που πληρώνεται μία φορά. Με null δεν φαίνεται τιμή.
+  prices: {
+    form: { month: 19, year: 190, setup: 90 },
+    page: { month: 35, year: 350, setup: 190 },
+    full: { month: 55, year: 550, setup: 290 },
+  },
 }
