@@ -28,7 +28,26 @@
     x.target.classList.add('shown')
     seen.unobserve(x.target)
   }), { rootMargin: '0px 0px -28% 0px' })
-  document.querySelectorAll('.m-scene, .m-day, .m-pack[data-level]').forEach((x) => seen.observe(x))
+  document.querySelectorAll('.m-week, .m-pack[data-level]').forEach((x) => seen.observe(x))
+
+  /* the form: the three steps play once in sight, and a tap on a word shows its step */
+  const screen = document.querySelector('.m-phone')
+  const steps = [...document.querySelectorAll('.m-steps button')]
+  let next
+  const step = (i) => {
+    screen.dataset.at = i
+    steps.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)))
+  }
+  const play = (i) => { step(i); if (i < 2) next = setTimeout(play, 2400, i + 1) }
+  steps.forEach((x, i) => x.addEventListener('click', () => { start.disconnect(); clearTimeout(next); screen.classList.add('shown'); step(i) }))
+  step(0)
+  const start = new IntersectionObserver(([x]) => {
+    if (!x.isIntersecting) return
+    start.disconnect()
+    screen.classList.add('shown')
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play(0)
+  }, { threshold: .7 })
+  start.observe(screen)
 
   /* questions: the first ones, then all */
   if (phone.matches) document.querySelector('.faq details[open]').open = false

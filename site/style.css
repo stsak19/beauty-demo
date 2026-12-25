@@ -86,7 +86,7 @@ nav .ask { display: none; }
 
 /* what it does */
 .part { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 110px); align-items: center; padding: var(--pad) var(--gut); }
-.page { background: var(--tint); }
+.page { background: var(--sand); }
 /* A plan of a page, not a picture of one. What is left out gives its room to the rest. */
 .parts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .parts button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 22px; background: #fff; color: var(--ink); font: 450 16px/1.2 Geologica, sans-serif; cursor: pointer; transition: background .25s, color .25s; }
@@ -138,7 +138,7 @@ html:not(.js) :is(.parts, .how) { display: none; }
 .hand.down svg { scale: .82; }
 .mark { position: absolute; z-index: 3; border-radius: 3px; background: var(--ink); pointer-events: none; }
 .claim { margin-bottom: 18px; font-size: clamp(21px, 1.7vw, 27px); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
-.claim span { display: block; margin-bottom: 4px; color: #8a5a24; font: 400 clamp(29px, 2.4vw, 38px)/1.1 Mynerve, 'Segoe Print', cursive; letter-spacing: 0; }
+.claim span { display: block; margin-bottom: 4px; color: #74451a; font: 400 clamp(29px, 2.4vw, 38px)/1.1 Mynerve, 'Segoe Print', cursive; letter-spacing: 0; }
 .how { display: flex; gap: 6px 18px; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 14px; line-height: 1.45; }
 .how .plain { flex: none; }
 
@@ -256,8 +256,8 @@ footer a { padding: 8px 0; }
 .reel .phone::after { content: ''; position: absolute; z-index: 2; right: 4px; top: 3%; width: 4px; height: 22%; border-radius: 2px; background: rgb(43 33 26 / .5); translate: 0 calc(var(--at, 0) * 82%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .reel .phone.rolls::after { opacity: 1; }
 /* The menu at the bottom of the phone stays put while the sheet scrolls behind it. */
-.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=53) bottom / 100% auto; pointer-events: none; }
-.reel .phone.first::before { background-image: url(img/home.webp?v=53); }
+.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=54) bottom / 100% auto; pointer-events: none; }
+.reel .phone.first::before { background-image: url(img/home.webp?v=54); }
 .card img { width: 100%; height: 100%; }
 #pad { position: absolute; left: 9.6%; top: 39.95%; width: 80.8%; height: 12.8%; touch-action: none; cursor: crosshair; }
 #pad.inked { background: #fff; }
@@ -342,6 +342,9 @@ footer a { padding: 8px 0; }
 .offer small { white-space: nowrap; }
 .offer small, #matrix small { font-size: 14px; color: var(--quiet, var(--soft)); }
 .offer li .later { float: right; }
+.offer li em { display: block; margin-top: 3px; color: var(--quiet); font-size: 14px; font-style: normal; line-height: 1.32; }
+.offer li:has(em) { align-items: start; }
+.offer li:has(em) svg { margin-top: 2px; }
 .offer .soon, #matrix .soon { stroke-width: 1.5; }
 
 /* everything, row by row, for whoever wants to compare */
