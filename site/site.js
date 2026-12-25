@@ -49,18 +49,19 @@
     const setup = site.prices[x.dataset.setup]?.setup
     if (setup) x.textContent = `Στήσιμο ${setup} €, μία φορά`
   })
-  $('when').hidden = !Object.values(site.prices).some(Boolean)
+  const switches = [...document.querySelectorAll('.when')]
+  switches.forEach((x) => { x.hidden = !Object.values(site.prices).some(Boolean) })
   // The gift is written only while it is the same in every package.
   const gifts = new Set(Object.values(site.prices).filter(Boolean).map((x) => 12 - x.year / x.month))
   const [gift] = gifts
-  if (gifts.size === 1 && gift > 1 && Number.isInteger(gift)) $('gift').textContent = `${gift} μήνες δώρο`
-  $('when').addEventListener('click', (e) => {
+  if (gifts.size === 1 && gift > 1 && Number.isInteger(gift)) document.querySelectorAll('.gift').forEach((x) => { x.textContent = `${gift} μήνες δώρο` })
+  switches.forEach((x) => x.addEventListener('click', (e) => {
     const button = e.target.closest('button')
     if (!button || button.dataset.when === when) return
     when = button.dataset.when
-    $('when').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === button))
-    costs.forEach((x) => price(x, true))
-  })
+    switches.forEach((y) => y.querySelectorAll('button').forEach((z) => z.setAttribute('aria-pressed', z.dataset.when === when)))
+    costs.forEach((y) => price(y, true))
+  }))
   let pack = Number(keep.read('pack') ?? -1) // -1: none asked for yet
   let edited = false
   const want = () => `με ενδιαφέρει ${PACKS[pack] ?? 'η εφαρμογή σας'}${pack < CUSTOM && when === 'year' ? ', με πληρωμή τον χρόνο' : ''}`
@@ -106,7 +107,7 @@
     }
   })
 
-  /* small screens: the menu, and lists that open one line at a time */
+  /* small screens: the menu */
   const menu = (open) => $('burger').setAttribute('aria-expanded', open)
   $('burger').addEventListener('click', () => menu($('burger').getAttribute('aria-expanded') !== 'true'))
   document.addEventListener('click', (e) => { if (!e.target.closest('#burger') && (e.target.closest('#menu a') || !e.target.closest('#menu'))) menu(false) })
@@ -115,28 +116,4 @@
     menu(false)
     $('burger').focus()
   })
-  const handheld = matchMedia('(max-width: 760px)')
-  function fold() {
-    if (!handheld.matches) return
-    handheld.removeEventListener('change', fold)
-    document.querySelectorAll(':is(.dates .say, .office .screens) > ul').forEach((list) => {
-      list.classList.add('folds')
-      list.querySelectorAll('li').forEach((item, i) => {
-        const [title, ...rest] = item.childNodes
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.append(...title.childNodes)
-        title.append(button)
-        const more = document.createElement('div')
-        const text = document.createElement('p')
-        text.append(...rest)
-        more.append(text)
-        item.append(more)
-        button.setAttribute('aria-expanded', i === 0)
-        button.addEventListener('click', () => button.setAttribute('aria-expanded', button.getAttribute('aria-expanded') !== 'true'))
-      })
-    })
-  }
-  handheld.addEventListener('change', fold)
-  fold()
 }

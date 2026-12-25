@@ -8,7 +8,8 @@
 <meta name="description" content="Ψηφιακές φόρμες, καρτέλες πελατών και online ραντεβού για ινστιτούτα αισθητικής.">
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/geologica-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="phone.css?v=51" media="(max-width: 760px)">
 </head>
 <body>
 <a class="skip" href="#main">Στο περιεχόμενο</a>
@@ -37,8 +38,8 @@
     </div>
     <div class="stage">
       <div class="set">
-        <div class="monitor"><img src="img/today.webp?v=50" width="1600" height="1067" alt="Οθόνη υπολογιστή με τα σημερινά ραντεβού και τους αριθμούς του ινστιτούτου"></div>
-        <img class="phone" src="img/home.webp?v=50" width="600" height="1231" alt="Η σελίδα του ινστιτούτου στο κινητό, με κουμπί «Είμαι νέος πελάτης»">
+        <div class="monitor"><img src="img/today.webp?v=51" width="1600" height="1067" alt="Οθόνη υπολογιστή με τα σημερινά ραντεβού και τους αριθμούς του ινστιτούτου"></div>
+        <img class="phone" src="img/home.webp?v=51" width="600" height="1231" alt="Η σελίδα του ινστιτούτου στο κινητό, με κουμπί «Είμαι νέος πελάτης»">
         <p class="note n-phone">Αυτό βλέπει ο&nbsp;πελάτης<svg viewBox="0 0 60 70" aria-hidden="true"><path pathLength="1" d="M20 3c-9 13-10 26 0 32 9 5 17-4 11-11-7-7-15 6-9 19 3 8 8 13 13 20"/><path class="tip" pathLength="1" d="M22 58c5 1 9 4 14 7 0-6 1-11 4-17"/></svg></p>
         <p class="note n-desk">Αυτό βλέπετε εσείς<svg viewBox="0 0 90 70" aria-hidden="true"><path pathLength="1" d="M4 16c22-14 54-13 65 8 5 10 4 22 1 37"/><path class="tip" pathLength="1" d="M58 50c5 4 8 8 11 14 4-5 9-9 15-12"/></svg></p>
       </div>
@@ -47,7 +48,7 @@
 </div>
 
 <main>
-  <section id="form">
+  <section class="wide" id="form">
     <div class="story"><div class="pin">
       <div class="say">
         <div class="head">
@@ -62,19 +63,19 @@
         </ol>
       </div>
       <div class="reel">
-        <a class="qr" href="https://stsak19.github.io/beauty-demo/#/home/studio"><img src="img/qr.svg?v=50" width="37" height="37" alt="QR που ανοίγει την επίδειξη"><span>Νέος πελάτης;</span></a>
+        <a class="qr" href="https://stsak19.github.io/beauty-demo/#/home/studio"><img src="img/qr.svg?v=51" width="37" height="37" alt="QR που ανοίγει την επίδειξη"><span>Νέος πελάτης;</span></a>
         <div class="phone first">
-          <img class="card" src="img/services.webp?v=50" width="600" height="1231" alt="Οι θεραπείες στη σελίδα του ινστιτούτου, με περιγραφή και διάρκεια">
-          <img class="card" src="img/home.webp?v=50" width="600" height="1231" alt="Η σελίδα του ινστιτούτου στο κινητό">
-          <img class="card" src="img/health.webp?v=50" width="600" height="1231" alt="Κάρτα της φόρμας με ερωτήσεις υγείας και κουμπί «Τίποτα από αυτά»">
-          <img class="card" src="img/consent.webp?v=50" width="600" height="1231" alt="Κάρτα συγκατάθεσης για το ιατρικό ιστορικό">
-          <div class="card"><img src="img/blank.webp?v=50" width="600" height="1231" alt="Η τελευταία κάρτα της φόρμας, με χώρο για υπογραφή"><canvas id="pad" role="img" aria-label="Χώρος για δοκιμαστική υπογραφή"></canvas><button type="button" id="wipe" hidden>Καθαρισμός</button></div>
+          <img class="card" src="img/services.webp?v=51" width="600" height="1231" alt="Οι θεραπείες στη σελίδα του ινστιτούτου, με περιγραφή και διάρκεια">
+          <img class="card" src="img/home.webp?v=51" width="600" height="1231" alt="Η σελίδα του ινστιτούτου στο κινητό">
+          <img class="card" src="img/health.webp?v=51" width="600" height="1231" alt="Κάρτα της φόρμας με ερωτήσεις υγείας και κουμπί «Τίποτα από αυτά»">
+          <img class="card" src="img/consent.webp?v=51" width="600" height="1231" alt="Κάρτα συγκατάθεσης για το ιατρικό ιστορικό">
+          <div class="card"><img src="img/blank.webp?v=51" width="600" height="1231" alt="Η τελευταία κάρτα της φόρμας, με χώρο για υπογραφή"><canvas id="pad" role="img" aria-label="Χώρος για δοκιμαστική υπογραφή"></canvas><button type="button" id="wipe" hidden>Καθαρισμός</button></div>
         </div>
       </div>
     </div></div>
   </section>
 
-  <section class="part dates" id="dates">
+  <section class="wide part dates" id="dates">
     <div class="say">
       <h2>Τα ραντεβού σας, οργανωμένα σε ένα σημείο</h2>
       <p>Είτε ο πελάτης σας κλείνει το ραντεβού του online είτε το καταχωρίζετε εσείς, όλα συγκεντρώνονται σε ένα οργανωμένο ημερολόγιο. Διαχειριστείτε τις κρατήσεις σας εύκολα, δείτε τη διαθεσιμότητά σας και έχετε καλύτερο έλεγχο του προγράμματός σας.</p>
@@ -95,13 +96,13 @@
     </div>
   </section>
 
-  <section class="office" id="office">
+  <section class="wide office" id="office">
     <div class="intro">
       <h2>Κι εσείς τα βλέπετε όλα σε ένα μέρος</h2>
       <p>Οι πληροφορίες των πελατών σας και τα εργαλεία που χρειάζεστε για την καθημερινή λειτουργία της επιχείρησής σας, συγκεντρωμένα σε ένα σημείο, ανάλογα με το πακέτο που έχετε επιλέξει.</p>
     </div>
     <div class="screens">
-      <figure><div class="lay"><img class="desk" src="img/card.webp?v=50" width="1600" height="1067" loading="lazy" alt="Καρτέλα πελάτη με όσα πρέπει να θυμάστε, σχόλια και στοιχεία"><div class="slip" id="slip" hidden><img id="signed" alt="Η δοκιμαστική υπογραφή σας"><span>Η υπογραφή σας. Μένει μόνο στην οθόνη σας.</span></div></div><figcaption><b>Καρτέλα πελάτη</b>Ιστορικό επισκέψεων, υπηρεσίες, σχόλια και συγκαταθέσεις οργανωμένα σε μία καρτέλα. Όσα χρειάζεστε για κάθε πελάτη, εύκολα προσβάσιμα.</figcaption></figure>
+      <figure><div class="lay"><img class="desk" src="img/card.webp?v=51" width="1600" height="1067" loading="lazy" alt="Καρτέλα πελάτη με όσα πρέπει να θυμάστε, σχόλια και στοιχεία"><div class="slip" id="slip" hidden><img id="signed" alt="Η δοκιμαστική υπογραφή σας"><span>Η υπογραφή σας. Μένει μόνο στην οθόνη σας.</span></div></div><figcaption><b>Καρτέλα πελάτη</b>Ιστορικό επισκέψεων, υπηρεσίες, σχόλια και συγκαταθέσεις οργανωμένα σε μία καρτέλα. Όσα χρειάζεστε για κάθε πελάτη, εύκολα προσβάσιμα.</figcaption></figure>
       <ul>
         <li><b>Ημερολόγιο ραντεβού</b>Δείτε και διαχειριστείτε τα ραντεβού σας. Αλλάξτε ώρες, ενημερώστε τις κρατήσεις και οργανώστε καλύτερα το πρόγραμμά σας.</li>
         <li><b>Φωτογραφίες πριν και μετά</b>Αποθηκεύστε φωτογραφίες της δουλειάς σας στην καρτέλα του πελάτη, με την απαραίτητη συγκατάθεσή του και ξεχωριστή επιλογή για δημοσίευση.</li>
@@ -111,7 +112,7 @@
     </div>
   </section>
 
-  <section class="part page" id="page">
+  <section class="wide part page" id="page">
     <div class="say">
       <h2>Θέλετε τη δική σας ιστοσελίδα;</h2>
       <p>Η επιχείρησή σας αξίζει τη δική της παρουσία στο διαδίκτυο. Αναλαμβάνουμε τη δημιουργία μιας επαγγελματικής ιστοσελίδας, σχεδιασμένης σύμφωνα με την ταυτότητα, τις υπηρεσίες και τις ανάγκες σας.</p>
@@ -132,13 +133,13 @@
     </div>
   </section>
 
-  <section class="packs" id="packages">
+  <section class="wide packs" id="packages">
     <div class="fit" id="plans">
     <div class="intro">
       <h2>Τα πακέτα μας</h2>
       <p>Ξεκινάτε από όποιο θέλετε και ανεβαίνετε αργότερα, χωρίς να χάσετε τίποτα.</p>
-      <div class="when" id="when" hidden>
-        <div role="group" aria-label="Πληρωμή"><button type="button" data-when="month" aria-pressed="true">Μήνας</button><button type="button" data-when="year" aria-pressed="false">Χρόνος<small id="gift"></small></button></div>
+      <div class="when" hidden>
+        <div role="group" aria-label="Πληρωμή"><button type="button" data-when="month" aria-pressed="true">Μήνας</button><button type="button" data-when="year" aria-pressed="false">Χρόνος<small class="gift"></small></button></div>
         <span>Τιμές χωρίς ΦΠΑ</span>
       </div>
     </div>
@@ -175,11 +176,6 @@
           <g class="marks" stroke="#3d2716" stroke-width="1.3" stroke-linecap="round"><path d="M132 259h11"/><path d="M132 209h11"/><path d="M132 162h11"/></g>
           <path d="M73 61q0-3 3-3h48q3 0 3 3v29H73z" fill="url(#g-metal)"/><path d="M73 86.500h54" stroke="#6f573a" stroke-opacity=".45" stroke-width=".8"/><path d="M70 90h60v7q0 2-2 2H72q-2 0-2-2z" fill="url(#g-metal)"/>
         </svg>
-    </div>
-    <div class="tabs" role="group" aria-label="Πακέτο">
-      <button type="button" data-plan="0">Φόρμα</button>
-      <button type="button" data-plan="1">Φόρμα + Σελίδα</button>
-      <button type="button" data-plan="2">Πλήρες</button>
     </div>
     <div class="shop">
         <article class="offer" data-plan="0">
@@ -263,7 +259,7 @@
     </div>
   </section>
 
-  <section class="start" id="start">
+  <section class="wide start" id="start">
     <div class="intro">
       <h2>Το στήσιμο το κάνουμε εμείς</h2>
       <p>Δεν χρειάζεται να ασχοληθείτε με ρυθμίσεις και τεχνικές λεπτομέρειες. Αναλαμβάνουμε να προσαρμόσουμε την εφαρμογή στην επιχείρησή σας, ώστε να είναι έτοιμη για χρήση από την πρώτη μέρα.</p>
@@ -276,26 +272,192 @@
     </ol>
   </section>
 
+
+  <!-- Κινητό: δικές του ενότητες, με μόνο τα βασικά. Κρύβονται πάνω από 760px, όπως κρύβονται εδώ οι .wide. -->
+  <svg class="sprite" aria-hidden="true"><defs>
+    <linearGradient id="m-liquid"><stop stop-color="#a5662b"/><stop offset=".1" stop-color="#c98341"/><stop offset=".45" stop-color="#e3a765"/><stop offset=".8" stop-color="#cf8b48"/><stop offset="1" stop-color="#9c5e27"/></linearGradient>
+    <linearGradient id="m-glass"><stop stop-color="#8d745c" stop-opacity=".34"/><stop offset=".045" stop-color="#fff" stop-opacity=".62"/><stop offset=".12" stop-color="#fff" stop-opacity=".06"/><stop offset=".88" stop-color="#fff" stop-opacity=".03"/><stop offset=".955" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#8d745c" stop-opacity=".38"/></linearGradient>
+    <linearGradient id="m-metal"><stop stop-color="#8c7150"/><stop offset=".12" stop-color="#d8c09a"/><stop offset=".27" stop-color="#fdf5e6"/><stop offset=".42" stop-color="#dcc6a2"/><stop offset=".72" stop-color="#a98b62"/><stop offset=".9" stop-color="#d9c29b"/><stop offset="1" stop-color="#7f6545"/></linearGradient>
+    <linearGradient id="m-rubber"><stop stop-color="#1c1410"/><stop offset=".3" stop-color="#54433a"/><stop offset=".55" stop-color="#33271f"/><stop offset="1" stop-color="#17100c"/></linearGradient>
+    <clipPath id="m-inside"><path d="M81 97h38v13c0 14 43 16 43 48v129q0 21-21 21H59q-21 0-21-21V158c0-32 43-34 43-48z"/></clipPath>
+    <g id="m-back"><path d="M83 64V28q0-22 17-22t17 22v36z" fill="url(#m-rubber)"/><path d="M74 97h52v9c0 12 44 14 44 50v134q0 26-26 26H56q-26 0-26-26V156c0-36 44-38 44-50z" fill="#fff" style="fill-opacity:var(--pane,.55)"/></g>
+    <g id="m-front"><path d="M74 97h52v9c0 12 44 14 44 50v134q0 26-26 26H56q-26 0-26-26V156c0-36 44-38 44-50z" fill="url(#m-glass)" stroke="#a48a70" stroke-opacity=".45"/><rect x="47" y="166" width="11" height="118" rx="5.500" fill="#fff" fill-opacity=".5"/><path d="M153 176v96" stroke="#fff" stroke-opacity=".5" stroke-width="2.500" stroke-linecap="round"/><path d="M73 61q0-3 3-3h48q3 0 3 3v29H73z" fill="url(#m-metal)"/><path d="M70 90h60v7q0 2-2 2H72q-2 0-2-2z" fill="url(#m-metal)"/></g>
+  </defs></svg>
+  <section class="small m-form" id="m-form">
+    <h2>Ο πελάτης συμπληρώνει και υπογράφει από το κινητό του</h2>
+    <p>Χωρίς χαρτιά, και χωρίς να κατεβάσει εφαρμογή.</p>
+    <ol>
+      <li>
+        <div class="m-scene m-scan"><div><img src="img/qr.svg?v=51" width="37" height="37" alt=""><span>Νέος πελάτης;</span></div></div>
+        <h3>Σκανάρει</h3>
+        <p>Το QR code που έχετε στην υποδοχή σας.</p>
+      </li>
+      <li>
+        <div class="m-scene m-ask"><fieldset><legend>Έχεις κάποια αλλεργία;</legend><label><input type="radio" name="m-allergy">Ναι</label><label><input type="radio" name="m-allergy" checked>Όχι</label></fieldset></div>
+        <h3>Συμπληρώνει</h3>
+        <p>Απλές ερωτήσεις, προσαρμοσμένες στις υπηρεσίες σας.</p>
+      </li>
+      <li>
+        <div class="m-scene m-sign"><div><p><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg>Συμφωνώ με τη χρήση του ιατρικού μου ιστορικού</p><svg viewBox="0 0 260 96" aria-hidden="true"><path pathLength="1" d="M20 62C34 20 52 10 55 26c3 18-24 48-15 50 12 2 24-42 36-40 9 2-8 32 2 34 11 1 15-30 26-29 9 1-5 27 4 28 12 1 17-31 28-28 8 3-6 25 4 27 14 2 22-44 40-50 11-3 9 14-4 28-10 11-22 18-12 21 16 4 42-14 74-22"/></svg><span>Υπογραφή</span></div></div>
+        <h3>Υπογράφει</h3>
+        <p>Με το δάχτυλο. Η φόρμα αποθηκεύεται στην καρτέλα του.</p>
+      </li>
+    </ol>
+    <a class="btn" href="https://stsak19.github.io/beauty-demo/#/home/studio">Δοκιμάστε την επίδειξη</a>
+  </section>
+
+  <section class="small m-dates" id="m-dates">
+    <h2>Τα ραντεβού σας, οργανωμένα σε ένα σημείο</h2>
+    <p>Κλείνει ο πελάτης online ή τα καταχωρίζετε εσείς.</p>
+    <div class="m-day">
+      <p>Σήμερα</p>
+      <ul>
+        <li><b>10:00</b><span><strong>Ειρήνη</strong>Ενυδάτωση</span></li>
+        <li><b>11:00</b><span><strong>Δανάη</strong>Anti-ageing</span></li>
+        <li class="m-new"><b>12:30</b><span><strong>Μάρθα</strong>Λάμψη</span><em>Νέα κράτηση</em></li>
+        <li><b>14:00</b><span><strong>Αναστασία</strong>Βαθύς καθαρισμός</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="small m-office" id="m-office">
+    <h2>Κι εσείς τα βλέπετε όλα σε ένα μέρος</h2>
+    <p>Κάθε πελάτης έχει τη δική του καρτέλα.</p>
+    <div class="m-client">
+      <div class="m-who"><i>ΑΡ</i><p><b>Αναστασία Ρήγα</b>Σήμερα, 14:00</p></div>
+      <dl>
+        <div class="m-mind"><dt>Να θυμάστε</dt><dd>Ροδόχρους νόσος στα μάγουλα</dd></div>
+        <div><dt>Τι θα ήθελε</dt><dd>Βαθύ καθαρισμό και λάμψη</dd></div>
+        <div><dt>Συγκαταθέσεις</dt><dd class="m-ok"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg>Ιστορικό</span><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg>Φωτογραφίες</span></dd></div>
+      </dl>
+    </div>
+    <p class="m-also">Και ανάλογα με το πακέτο σας:</p>
+    <ul>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3.500V8M16 3.500V8"/></svg>Ημερολόγιο ραντεβού</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 5v14M7 15l2.500-3M15 15l2-4"/></svg>Φωτογραφίες πριν και μετά</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4.500 7.500L12 13l7.500-5.500"/></svg>Newsletter</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.500" r="3.500"/><path d="M3 19.500c0-3.500 2.700-5.500 6-5.500s6 2 6 5.500M16 5.500a3.500 3.500 0 0 1 0 6M17.500 14.300c2.100.6 3.500 2.300 3.500 5.200"/></svg>Ρόλοι προσωπικού</li>
+    </ul>
+  </section>
+
+  <section class="small m-page" id="m-page">
+    <div>
+      <div class="m-site" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h2>Θέλετε τη δική σας ιστοσελίδα;</h2>
+      <p>Τη σχεδιάζουμε εμείς. Με μία εφάπαξ χρέωση, χωρίς επιπλέον μηνιαία συνδρομή για την κατασκευή.</p>
+      <a class="btn" href="#contact" data-pack="4" aria-label="Ζητήστε προσφορά για ιστοσελίδα">Ζητήστε προσφορά</a>
+    </div>
+  </section>
+
+  <section class="small m-packs" id="m-packages">
+    <div class="m-intro">
+      <div><h2>Τα πακέτα μας</h2><p>Ξεκινάτε από όποιο θέλετε και ανεβαίνετε αργότερα.</p></div>
+      <div class="m-empty"><p class="m-hand">Γέμισέ με!</p><svg class="flask empty" viewBox="24 0 152 330" aria-hidden="true"><use href="#m-back"/><g clip-path="url(#m-inside)"><g class="liq"><path fill="url(#m-liquid)" d="M35 0h130v330H35z"/><ellipse cx="100" cy="0" rx="65" ry="6.500" fill="#efc48f"/></g></g><use href="#m-front"/></svg></div>
+    </div>
+    <div class="when" hidden>
+      <div role="group" aria-label="Πληρωμή"><button type="button" data-when="month" aria-pressed="true">Μήνας</button><button type="button" data-when="year" aria-pressed="false">Χρόνος<small class="gift"></small></button></div>
+      <span>Τιμές χωρίς ΦΠΑ</span>
+    </div>
+    <div class="m-list">
+      <article class="m-pack" data-level="0">
+        <div class="m-top">
+          <div>
+            <h3>Φόρμα</h3>
+            <p class="cost" data-price="form"></p>
+            <p class="setup" data-setup="form"></p>
+            <p class="m-hand">Ωραία αρχή! Έχει κι άλλο.</p>
+          </div>
+          <svg class="flask" viewBox="24 0 152 330" aria-hidden="true"><use href="#m-back"/><g clip-path="url(#m-inside)"><g class="liq"><path fill="url(#m-liquid)" d="M35 0h130v330H35z"/><ellipse cx="100" cy="0" rx="65" ry="6.500" fill="#efc48f"/></g></g><use href="#m-front"/></svg>
+        </div>
+        <a class="btn" href="#contact" data-pack="0" aria-label="Ζητήστε προσφορά για το πακέτο Φόρμα">Ζητήστε προσφορά</a>
+        <p class="lead">Περιλαμβάνει:</p>
+        <ul>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Έτοιμη ψηφιακή φόρμα</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Υπογραφή και QR</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Λίστα και καρτέλα πελατών</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Λογότυπο και χρώματά σας</span></li>
+        </ul>
+      </article>
+      <article class="m-pack" data-level="1">
+        <div class="m-top">
+          <div>
+            <h3>Φόρμα + Σελίδα</h3>
+            <p class="m-pick">Προτείνεται</p>
+            <p class="cost" data-price="page"></p>
+            <p class="setup" data-setup="page"></p>
+            <p class="m-hand">Όσο περισσότερα, τόσο καλύτερα!</p>
+          </div>
+          <svg class="flask" viewBox="24 0 152 330" aria-hidden="true"><use href="#m-back"/><g clip-path="url(#m-inside)"><g class="liq"><path fill="url(#m-liquid)" d="M35 0h130v330H35z"/><ellipse cx="100" cy="0" rx="65" ry="6.500" fill="#efc48f"/></g></g><use href="#m-front"/></svg>
+        </div>
+        <a class="btn" href="#contact" data-pack="1" aria-label="Ζητήστε προσφορά για το πακέτο Φόρμα + Σελίδα">Ζητήστε προσφορά</a>
+        <p class="lead">Όλα της Φόρμας, και:</p>
+        <ul>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Εξατομικευμένη σελίδα</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Αξιολογήσεις και follow</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Προσφορές στη σελίδα σας</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Ημερολόγιο και κρατήσεις</span></li>
+          <li><svg class="soon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.4l3 1.8"/></svg><span>Υπενθυμίσεις email <small>σύντομα</small></span></li>
+        </ul>
+      </article>
+      <article class="m-pack" data-level="2">
+        <div class="m-top">
+          <div>
+            <h3>Πλήρες</h3>
+            <p class="cost" data-price="full"></p>
+            <p class="setup" data-setup="full"></p>
+            <p class="m-hand">Τώρα μάλιστα!</p>
+          </div>
+          <svg class="flask" viewBox="24 0 152 330" aria-hidden="true"><use href="#m-back"/><g clip-path="url(#m-inside)"><g class="liq"><path fill="url(#m-liquid)" d="M35 0h130v330H35z"/><ellipse cx="100" cy="0" rx="65" ry="6.500" fill="#efc48f"/></g></g><use href="#m-front"/></svg>
+        </div>
+        <a class="btn" href="#contact" data-pack="2" aria-label="Ζητήστε προσφορά για το πακέτο Πλήρες">Ζητήστε προσφορά</a>
+        <p class="lead">Όλα τα προηγούμενα, και:</p>
+        <ul>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Newsletter με τα νέα σας</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Φωτογραφίες πριν και μετά</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg><span>Ρόλοι προσωπικού</span></li>
+          <li><svg class="soon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.4l3 1.8"/></svg><span>Προπληρωμή κράτησης <small>σύντομα</small></span></li>
+          <li><svg class="soon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.4l3 1.8"/></svg><span>Υπενθυμίσεις SMS <small>σύντομα</small></span></li>
+        </ul>
+      </article>
+      <article class="m-pack m-best">
+        <h3>Εξατομίκευση</h3>
+        <p>Φτιάχνουμε αυτό που θέλετε εσείς, στα μέτρα του ινστιτούτου σας.</p>
+        <a class="btn" href="#contact" data-pack="3">Πείτε μας τι θέλετε</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="small m-start" id="m-start">
+    <h2>Το στήσιμο το κάνουμε εμείς</h2>
+    <ol>
+      <li>Γνωρίζουμε την επιχείρησή σας</li>
+      <li>Ετοιμάζουμε τη σελίδα και τη φόρμα σας</li>
+      <li>Κάνουμε μαζί έναν έλεγχο</li>
+      <li>Είστε έτοιμοι να ξεκινήσετε</li>
+    </ol>
+  </section>
+
   <section class="faq" id="questions">
     <h2>Όσα ρωτούν οι επαγγελματίες</h2>
     <div>
-      <details open><summary>Χρειάζεται να εγκαταστήσω κάποια εφαρμογή;</summary><p>Όχι! Εσείς και οι πελάτες σας χρησιμοποιείτε την εφαρμογή απευθείας από τον browser, χωρίς να χρειάζεται εγκατάσταση. Οι πελάτες σας μπορούν να ανοίξουν τη σελίδα και τη φόρμα σας σκανάροντας το QR code ή ακολουθώντας τον προσωπικό σας σύνδεσμο.</p></details>
-      <details><summary>Πώς λειτουργεί η ψηφιακή φόρμα;</summary><p>Οι πελάτες σας συμπληρώνουν τα στοιχεία τους από το κινητό τους, απαντούν στις ερωτήσεις που έχετε επιλέξει και υπογράφουν ψηφιακά. Οι πληροφορίες αποθηκεύονται στην καρτέλα τους, ώστε να μπορείτε να τις βρίσκετε εύκολα όποτε τις χρειάζεστε.</p></details>
+      <details class="key" open><summary>Χρειάζεται να εγκαταστήσω κάποια εφαρμογή;</summary><p>Όχι! Εσείς και οι πελάτες σας χρησιμοποιείτε την εφαρμογή απευθείας από τον browser, χωρίς να χρειάζεται εγκατάσταση. Οι πελάτες σας μπορούν να ανοίξουν τη σελίδα και τη φόρμα σας σκανάροντας το QR code ή ακολουθώντας τον προσωπικό σας σύνδεσμο.</p></details>
+      <details class="key"><summary>Πώς λειτουργεί η ψηφιακή φόρμα;</summary><p>Οι πελάτες σας συμπληρώνουν τα στοιχεία τους από το κινητό τους, απαντούν στις ερωτήσεις που έχετε επιλέξει και υπογράφουν ψηφιακά. Οι πληροφορίες αποθηκεύονται στην καρτέλα τους, ώστε να μπορείτε να τις βρίσκετε εύκολα όποτε τις χρειάζεστε.</p></details>
       <details><summary>Μπορώ να προσαρμόσω τη φόρμα στις υπηρεσίες μου;</summary><p>Φυσικά! Κατά την αρχική εγκατάσταση, διαμορφώνουμε μαζί τη φόρμα σύμφωνα με τις υπηρεσίες και τις ανάγκες της επιχείρησής σας. Οι ερωτήσεις προσαρμόζονται ανάλογα με τις θεραπείες που προσφέρετε.</p></details>
       <details><summary>Μπορώ να αλλάξω τις πληροφορίες της επιχείρησής μου αργότερα;</summary><p>Ναι. Αν αλλάξουν οι υπηρεσίες, οι τιμές ή οι πληροφορίες της επιχείρησής σας, μπορείτε να ζητήσετε την ενημέρωσή τους σύμφωνα με τις δυνατότητες του πακέτου σας.</p></details>
-      <details><summary>Πώς λειτουργούν οι online κρατήσεις;</summary><p>Ανάλογα με το πακέτο σας, οι πελάτες μπορούν να βλέπουν τις διαθέσιμες ώρες και να κλείνουν το ραντεβού τους online. Παράλληλα, μπορείτε να καταχωρίζετε και να διαχειρίζεστε εσείς τα ραντεβού σας μέσα από το ημερολόγιο.</p></details>
+      <details class="key"><summary>Πώς λειτουργούν οι online κρατήσεις;</summary><p>Ανάλογα με το πακέτο σας, οι πελάτες μπορούν να βλέπουν τις διαθέσιμες ώρες και να κλείνουν το ραντεβού τους online. Παράλληλα, μπορείτε να καταχωρίζετε και να διαχειρίζεστε εσείς τα ραντεβού σας μέσα από το ημερολόγιο.</p></details>
       <details><summary>Μπορώ να διαχειρίζομαι τα ραντεβού και εγώ;</summary><p>Βεβαίως! Μπορείτε να καταχωρίζετε νέα ραντεβού, να αλλάζετε την ώρα τους και να οργανώνετε το πρόγραμμά σας. Έτσι, είτε η κράτηση γίνεται από τον πελάτη είτε από εσάς, όλα συγκεντρώνονται στο ίδιο ημερολόγιο, εφόσον το πακέτο σας περιλαμβάνει τη λειτουργία κρατήσεων.</p></details>
-      <details><summary>Πού αποθηκεύονται τα στοιχεία των πελατών μου;</summary><p>Τα στοιχεία αποθηκεύονται ψηφιακά και είναι προσβάσιμα μέσα από τον λογαριασμό της επιχείρησής σας, με βάση τα δικαιώματα πρόσβασης που έχουν οριστεί. Η προστασία των προσωπικών δεδομένων είναι βασική προτεραιότητά μας.</p></details>
+      <details class="key"><summary>Πού αποθηκεύονται τα στοιχεία των πελατών μου;</summary><p>Τα στοιχεία αποθηκεύονται ψηφιακά και είναι προσβάσιμα μέσα από τον λογαριασμό της επιχείρησής σας, με βάση τα δικαιώματα πρόσβασης που έχουν οριστεί. Η προστασία των προσωπικών δεδομένων είναι βασική προτεραιότητά μας.</p></details>
       <details><summary>Μπορώ να αποκτήσω και τη δική μου ιστοσελίδα;</summary><p>Φυσικά! Αν θέλετε μια ολοκληρωμένη ιστοσελίδα για την επιχείρησή σας, μπορούμε να αναλάβουμε τον σχεδιασμό και την κατασκευή της σύμφωνα με τις ανάγκες και την αισθητική σας. Πρόκειται για προαιρετική υπηρεσία με εφάπαξ χρέωση, ξεχωριστή από τη συνδρομή της εφαρμογής.</p></details>
       <details><summary>Μπορώ να χρησιμοποιήσω την εφαρμογή χωρίς να έχω ιστοσελίδα;</summary><p>Ναι! Η εφαρμογή λειτουργεί ανεξάρτητα από το αν έχετε δική σας ιστοσελίδα. Μπορείτε να μοιράζεστε τη σελίδα σας και τη φόρμα εγγραφής μέσω QR code ή προσωπικού συνδέσμου.</p></details>
-      <details><summary>Είναι ήδη σε λειτουργία;</summary><p>Σήμερα υπάρχει πλήρης επίδειξη με φανταστικά στοιχεία, που μπορείτε να ανοίξετε και να δοκιμάσετε. Πριν μπουν πραγματικοί πελάτες ολοκληρώνονται η βάση δεδομένων και ο νομικός έλεγχος των κειμένων.</p></details>
+      <details class="key"><summary>Είναι ήδη σε λειτουργία;</summary><p>Σήμερα υπάρχει πλήρης επίδειξη με φανταστικά στοιχεία, που μπορείτε να ανοίξετε και να δοκιμάσετε. Πριν μπουν πραγματικοί πελάτες ολοκληρώνονται η βάση δεδομένων και ο νομικός έλεγχος των κειμένων.</p></details>
+      <button type="button" class="btn small" id="more">Περισσότερες ερωτήσεις</button>
     </div>
   </section>
 </main>
 
 <div class="end">
   <canvas class="serum" aria-hidden="true"></canvas>
-  <section class="contact" id="contact">
+  <section class="wide contact" id="contact">
     <div>
       <h2>Επικοινωνήστε μαζί μας</h2>
       <p>Θέλετε να μάθετε περισσότερα για την εφαρμογή μας ή χρειάζεστε κάτι προσαρμοσμένο στις ανάγκες της επιχείρησής σας; Επικοινωνήστε μαζί μας και θα βρούμε μαζί τη λύση που σας ταιριάζει.</p>
@@ -309,10 +471,18 @@
       <p id="sent" role="status"></p>
     </form>
   </section>
+  <section class="small m-contact" id="m-contact">
+    <h2>Επικοινωνήστε μαζί μας</h2>
+    <p>Το μήνυμα είναι έτοιμο. Εσείς προσθέτετε τα στοιχεία σας.</p>
+    <blockquote id="m-want"></blockquote>
+    <button type="button" class="btn" id="m-send">Στείλτε μήνυμα</button>
+    <p id="m-sent" role="status"></p>
+  </section>
   <footer><span data-name>Όνομα εταιρίας</span><a href="https://stsak19.github.io/beauty-demo/">Επίδειξη</a><a href="#packages">Πακέτα</a><a href="#main">Στην αρχή</a></footer>
 </div>
-<script src="config.js?v=50"></script>
-<script src="site.js?v=50"></script>
-<script src="motion.js?v=50"></script>
+<script src="config.js?v=51"></script>
+<script src="site.js?v=51"></script>
+<script src="phone.js?v=51"></script>
+<script src="motion.js?v=51"></script>
 </body>
 </html>
