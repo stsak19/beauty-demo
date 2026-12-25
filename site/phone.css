@@ -1,13 +1,15 @@
 /* Κινητό, ως 760px. Φορτώνει μετά το style.css. Κάθε ενότητα: ένα μήνυμα, μία εικόνα, το πολύ μία ενέργεια.
    Κείμενο από 16px, στόχοι αφής από 48px, ίδια περιθώρια (20px) και ίδιος ρυθμός (64px) παντού. */
-:root { --gut: 20px; --pad: 64px; }
+:root { --gut: 20px; --pad: 64px; --tall: 64px; --bar: 56px; }
 body { font-size: 17px; line-height: 1.5; }
 .wide { display: none !important; }
 h2 { font-size: clamp(28px, 7.9vw, 36px); line-height: 1.1; }
 
 /* opening: one screen */
 .draft { padding-block: 5px; font-size: clamp(11px, 3.1vw, 13px); white-space: nowrap; }
-header { gap: 12px; padding-block: 8px; }
+header { gap: 12px; }
+/* The bar leaves while one reads on, and comes back on the way up. */
+header.away:not(:focus-within) { translate: 0 -101%; }
 .js header > .btn { display: none; }
 .js nav .ask { display: block; margin-top: 6px; border-radius: 30px; background: var(--dark); color: #fff; text-align: center; }
 .burger { width: 48px; height: 48px; }

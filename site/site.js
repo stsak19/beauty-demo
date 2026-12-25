@@ -107,6 +107,34 @@
     }
   })
 
+  /* the bar: thin once the page moves, away on phones while one scrolls down, and a mark on the section in sight */
+  const bar = document.querySelector('header')
+  const marks = [...document.querySelectorAll('#menu a')]
+  const narrow = matchMedia('(max-width: 760px)')
+  let last = scrollY
+  let waiting = false
+  function follow() {
+    waiting = false
+    const y = Math.max(0, scrollY)
+    const open = $('burger').getAttribute('aria-expanded') === 'true'
+    bar.classList.toggle('thin', y > $('draft').offsetHeight + 12)
+    if (Math.abs(y - last) > 6 || y < 80) {
+      bar.classList.toggle('away', narrow.matches && !open && y > last && y > 300)
+      last = y
+    }
+    let here = null
+    for (const x of marks) {
+      const id = x.hash.slice(1)
+      const section = (narrow.matches && $(`m-${id}`)) || $(id)
+      if (section.getBoundingClientRect().top < innerHeight * .4) here = x
+    }
+    marks.forEach((x) => x === here ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))
+  }
+  const soon = () => { if (!waiting) waiting = !!requestAnimationFrame(follow) }
+  addEventListener('scroll', soon, { passive: true })
+  addEventListener('resize', soon)
+  follow()
+
   /* small screens: the menu */
   const menu = (open) => $('burger').setAttribute('aria-expanded', open)
   $('burger').addEventListener('click', () => menu($('burger').getAttribute('aria-expanded') !== 'true'))

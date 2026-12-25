@@ -377,7 +377,7 @@ void main(){
   let head = 0
   function measure() {
     const ol = story.querySelector('.beats')
-    head = innerWidth <= 980 ? Math.max(0, Math.round(ol.getBoundingClientRect().top - story.querySelector('.pin').getBoundingClientRect().top - 24)) : 0
+    head = innerWidth <= 980 ? Math.max(0, Math.round(ol.getBoundingClientRect().top - story.querySelector('.pin').getBoundingClientRect().top - 76)) : 0
     story.style.setProperty('--head', `${head}px`)
   }
   /** `at` is the card in sight. */
