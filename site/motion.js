@@ -938,44 +938,32 @@ void main(){
     if (!calm && goal(chosen) < level - 5) bottle.querySelector('.bulb').animate({ transform: ['none', 'scale(.74, .88)', 'none', 'scale(.8, .92)', 'none'] }, { duration: 1100, easing: 'ease-in-out' })
     wake()
   }
-  const matrix = $('matrix')
-  const names = all('.pname', matrix).map((x) => x.textContent)
+  const plans = $('plans')
   // A handwritten word on the bottle for each package, written in from the left.
   const CHEERS = ['Ωραία αρχή! Έχει κι άλλο.', 'Όσο περισσότερα, τόσο καλύτερα!', 'Γεμάτο ως πάνω!']
   const cheer = (text) => {
     $('cheer').textContent = text
     if (!calm) $('cheer').animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], { duration: 800, delay: 150, fill: 'backwards', easing: 'ease-out' })
   }
-  cheer(`${matchMedia('(hover: none)').matches ? 'Πατήστε' : 'Δείξτε'} ένα πακέτο και γεμίστε το!`)
-  // The offer over the bottle, in large type: the year with the months it saves, and the setup. Before a choice it shows the package we suggest.
-  const PRICES = ['form', 'page', 'full'].map((x) => window.SITE.prices[x])
-  const SUGGESTED = 1
-  function quote(pack) {
-    const price = PRICES[pack]
-    $('deal').hidden = !price
-    if (!price) return
-    const free = 12 - price.year / price.month
-    const gift = free > 0 && Number.isInteger(free) ? `<br>${free === 1 ? '1 μήνας' : `${free} μήνες`} δώρο` : ''
-    const deal = $('deal')
-    deal.innerHTML = `<h3>${names[pack]}</h3><p class="year"><b>${price.year}\u00a0€</b><span>τον χρόνο${gift}</span></p><i></i><p class="setup">Στήσιμο ${price.setup}\u00a0€, μία φορά</p>`
-    if (calm) return
-    all('h3, .year, .setup', deal).forEach((x, i) => x.animate({ opacity: [0, 1], translate: ['0 8px', '0 0'] }, { duration: 420, delay: i * 70, fill: 'backwards', easing: 'ease-out' }))
-    deal.querySelector('i').animate({ scale: ['0 1', '1 1'] }, { duration: 700, easing: 'cubic-bezier(.2, .8, .2, 1)' })
-  }
-  quote(SUGGESTED)
+  cheer('Δείξτε ένα πακέτο και γεμίστε το!')
   /** The package under the mouse, the finger or the focus. */
-  function show(e) {
-    const pack = (e.target.closest('td, th')?.cellIndex ?? 0) - 1
-    if (pack < 0 || pack === chosen) return
+  function show(pack) {
+    if (pack === chosen) return
     chosen = pack
-    matrix.dataset.show = pack
+    plans.dataset.show = pack
+    all('.tabs button', plans).forEach((x, i) => x.setAttribute('aria-pressed', i === pack))
     cheer(CHEERS[pack])
-    quote(pack)
     fill()
   }
-  matrix.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(e) })
-  matrix.addEventListener('click', show)
-  matrix.addEventListener('focusin', show)
+  const pointAt = (e) => {
+    const plan = e.target.closest('[data-plan]')
+    if (plan) show(Number(plan.dataset.plan))
+  }
+  plans.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') pointAt(e) })
+  plans.addEventListener('click', pointAt)
+  plans.addEventListener('focusin', pointAt)
+  // A phone shows one package at a time, and starts with the one we suggest.
+  if (matchMedia('(max-width: 760px)').matches) show(1)
   wake() // draws the little that is in it
 
   /* ---------- the made-to-measure card shines ---------- */

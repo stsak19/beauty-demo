@@ -244,8 +244,8 @@ footer a { padding: 8px 0; }
 .reel .phone::after { content: ''; position: absolute; z-index: 2; right: 4px; top: 3%; width: 4px; height: 22%; border-radius: 2px; background: rgb(43 33 26 / .5); translate: 0 calc(var(--at, 0) * 82%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .reel .phone.rolls::after { opacity: 1; }
 /* The menu at the bottom of the phone stays put while the sheet scrolls behind it. */
-.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=44) bottom / 100% auto; pointer-events: none; }
-.reel .phone.first::before { background-image: url(img/home.webp?v=44); }
+.reel .phone::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 7.72%; background: url(img/health.webp?v=45) bottom / 100% auto; pointer-events: none; }
+.reel .phone.first::before { background-image: url(img/home.webp?v=45); }
 .card img { width: 100%; height: 100%; }
 #pad { position: absolute; left: 9.6%; top: 39.95%; width: 80.8%; height: 12.8%; touch-action: none; cursor: crosshair; }
 #pad.inked { background: #fff; }
@@ -275,62 +275,67 @@ footer a { padding: 8px 0; }
 .slot:focus-visible { outline-color: var(--ink); }
 
 #packages { scroll-margin-top: -24px; }
-/* The packages take one screen. Everything but the 15 rows has a fixed height, and the rows share what is left. */
-.fit { --rest: 216px; --row: clamp(23px, (100vh - var(--rest)) / 15, 46px); --row: clamp(23px, (100svh - var(--rest)) / 15, 46px); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 8px; min-height: 100vh; min-height: 100svh; padding-block: 10px; }
-.fit h2 { font-size: clamp(28px, 2.7vw, 42px); }
-.fit .intro { grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(24px, 3.4vw, 52px); align-items: center; min-height: 42px; }
-.fit .intro p { max-width: 46em; font-size: 15px; line-height: 1.35; }
-.shop { display: grid; grid-template-columns: minmax(0, 1fr) clamp(180px, 18vw, 290px); gap: 20px clamp(20px, 3.4vw, 52px); }
+/* The packages take one screen: three columns, and the bottle by itself on their right. */
+.fit { display: grid; grid-template-columns: minmax(0, 1fr) clamp(190px, 20vw, 330px); align-content: center; gap: clamp(12px, 2.6vh, 30px) clamp(20px, 2.6vw, 44px); min-height: 100vh; min-height: 100svh; padding-block: 16px 8px; }
+.fit .intro { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; }
+.fit .intro p { grid-column: 1; max-width: none; font-size: 15px; line-height: 1.4; }
+.when { grid-area: 1 / 2 / 3; display: grid; gap: 6px; justify-items: center; font-size: 14px; color: var(--soft); }
+.when[hidden] { display: none; }
+.when div { display: flex; padding: 4px; border-radius: 28px; background: var(--sand); }
+.when button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 20px; border: 0; border-radius: 22px; background: none; color: var(--ink); font: 550 16px/1.2 Geologica, sans-serif; cursor: pointer; transition: background .25s, color .25s; }
+.when button[aria-pressed=true] { background: var(--dye); color: #fff; }
+.when small { font-size: 14px; font-weight: 400; }
+.when small:empty { display: none; }
+.shop { grid-column: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.offer { position: relative; display: flex; flex-direction: column; padding: clamp(16px, 2.9vh, 34px) clamp(14px, 1.5vw, 28px); border-radius: 14px; transition: background .35s; }
+[data-show="0"] .offer[data-plan="0"], [data-show="2"] .offer[data-plan="2"] { background: var(--tint); }
+.offer:nth-child(2) { background: linear-gradient(168deg, #f9ead0, #efd2a4); }
+.offer h3 { margin: 0; font-size: clamp(18px, 1.55vw, 23px); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+.offer p { margin: 0; }
+/* On the edge, so that the three names and prices stay in line. */
+.pick { position: absolute; top: -12px; right: clamp(14px, 1.5vw, 28px); padding: 3px 12px; border-radius: 13px; background: var(--deep); color: #fff; font-size: 13px; font-weight: 500; letter-spacing: 0; }
+.cost { margin-top: clamp(4px, 1.2vh, 12px) !important; font-size: 16px; white-space: nowrap; }
+.cost b { margin: 0; font-size: clamp(44px, 4.3vw, 70px); font-weight: 300; line-height: 1.1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.cost span { margin-left: 5px; }
+.setup { font-size: 15px; color: var(--soft); }
+.offer:nth-child(2) .setup, .offer:nth-child(2) small { color: #55422f; }
+.offer .btn { justify-content: center; min-height: 48px; margin: clamp(12px, 2.4vh, 26px) 0; padding: 6px 10px; font-size: 16px; text-align: center; }
+.offer:not(:nth-child(2)) .btn { background: none; box-shadow: inset 0 0 0 1.5px var(--dye); color: var(--ink); }
+.offer:not(:nth-child(2)) .btn:hover { background: var(--dye); color: #fff; }
+.lead { font-size: 15.5px; font-weight: 600; }
+.offer ul { display: grid; gap: clamp(7px, 1.35vh, 14px); margin: clamp(8px, 1.5vh, 14px) 0 0; padding: 0; list-style: none; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.3; }
+.offer li { display: grid; grid-template-columns: 19px minmax(0, 1fr); gap: 10px; }
+.offer li svg, #matrix svg { display: block; width: 19px; fill: none; stroke: var(--dye); stroke-width: 2.6; }
+.offer small { white-space: nowrap; }
+.offer small, #matrix small { font-size: 14px; color: var(--soft); }
+.offer .soon, #matrix .soon { stroke: #8f745a; stroke-width: 1.7; }
+.tabs { display: none; }
+
+/* everything, row by row, for whoever wants to compare */
+.all { grid-column: 1 / -1; border: 0; }
+.all summary { width: fit-content; padding: 9px 0; font-size: 16px; }
 /* One upright box for each package, around what it has and nothing else. */
-#matrix { --gap: 16px; width: calc(100% + 2 * var(--gap)); margin-inline: calc(-1 * var(--gap)); border-collapse: separate; border-spacing: var(--gap) 0; table-layout: fixed; }
-#matrix tbody td:has(svg) { border: solid #ab9177; border-width: 0 1.5px; background: #fff; }
-#matrix tbody tr:first-child td:has(svg) { border-top-width: 1.5px; border-radius: 12px 12px 0 0; }
-/* Faint lines lead the eye from the name to the ticks. They hang on the row, so that the gaps between the boxes do not cut them. */
+#matrix { --gap: 16px; width: calc(100% + 2 * var(--gap)); margin: 8px calc(-1 * var(--gap)) 28px; border-collapse: separate; border-spacing: var(--gap) 0; table-layout: fixed; }
+#matrix tr > :not(:first-child) { width: 21%; padding: 0 10px; text-align: center; }
+#matrix thead th { height: 52px; font-size: 18px; font-weight: 600; line-height: 1.2; }
 #matrix tbody tr { position: relative; }
+#matrix tbody tr > * { height: 42px; }
+/* Faint lines lead the eye from the name to the ticks. They hang on the row, so that the gaps between the boxes do not cut them. */
 #matrix tbody tr:not(:last-child) th::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: rgb(122 99 80 / .2); pointer-events: none; }
-#matrix .end { border-bottom-width: 1.5px !important; border-radius: 0 0 12px 12px; }
-#matrix tr > :not(:first-child) { width: 20%; padding: 0 10px; text-align: center; transition: background .3s, border-color .3s; }
-#matrix .heads > * { height: 74px; }
-#matrix thead::after { content: ''; display: block; height: 6px; }
-#matrix .heads th { font-size: clamp(16px, 1.45vw, 20px); font-weight: 600; line-height: 1.2; border-radius: 12px; transition: background .3s, color .3s; }
-#matrix tbody tr > * { height: var(--row); }
-#matrix [scope="row"] { padding: 0; font-size: clamp(15px, var(--row) * .42, 18px); font-weight: 400; line-height: 1.2; text-align: left; }
-#matrix small { margin-left: 8px; font-size: 14px; color: var(--soft); }
-#matrix svg { display: block; width: clamp(17px, var(--row) * .5, 22px); margin: auto; fill: none; stroke: var(--dye); stroke-width: 2.6; }
-#matrix td > [role] { display: block; }
-#matrix td > span[role] { width: 10px; height: 2px; margin: auto; background: #cdbba7; }
-#matrix tfoot td { padding: 10px 0 0 !important; }
-#matrix tfoot b { display: none; }
-.pname, .cost { display: block; }
-.cost { margin-top: 1px; line-height: 1.1; font-size: 15px; font-weight: 400; }
-.cost b { font-size: 24px; letter-spacing: -.02em; }
-.cost:empty { display: none; }
-.pick { display: inline-block; margin-bottom: 1px; padding: 0 10px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 550; }
-[data-show="1"] .pick { background: #f7dfb4; color: #35261a; }
-#matrix .soon { stroke: #a08a74; stroke-width: 1.6; }
-#matrix .heads td { padding-bottom: 6px; vertical-align: bottom; font-size: 14px; color: var(--soft); }
-.key { display: none; }
-#matrix .btn { justify-content: center; width: 100%; min-height: 40px; padding: 4px 8px; font-size: 16px; line-height: 1.15; text-align: center; }
-[data-show="0"] td:nth-child(2):has(svg), [data-show="1"] td:nth-child(3):has(svg), [data-show="2"] td:nth-child(4):has(svg) { border-color: var(--dye) !important; background: var(--tint) !important; }
-[data-show="0"] .heads > :nth-child(2), [data-show="1"] .heads > :nth-child(3), [data-show="2"] .heads > :nth-child(4) { background: var(--dye); color: #fff; }
+#matrix tbody td:has(svg) { border: solid #ab9177; border-width: 0 1.5px; }
+#matrix tbody tr:first-child td:has(svg) { border-top-width: 1.5px; border-radius: 12px 12px 0 0; }
+#matrix .end { background: none; border-bottom-width: 1.5px !important; border-radius: 0 0 12px 12px; }
+#matrix [scope="row"] { padding: 4px 0; font-size: 16px; font-weight: 400; line-height: 1.2; text-align: left; }
+#matrix small { margin-left: 8px; }
+#matrix svg { margin: auto; }
+#matrix td > span[role] { display: block; width: 10px; height: 2px; margin: auto; background: #cdbba7; }
 
 /* the package the reader points at fills the bottle */
-.stage-b { order: 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; gap: 12px; overflow: hidden; padding: 12px 12px 0; border-radius: 12px; background: radial-gradient(circle at 38% 34%, #fffaf2, #f1e3d2 48%, #d9c3aa); }
+.stage-b { grid-area: 1 / 2 / 3; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 14px; overflow: hidden; padding: clamp(18px, 3.4vh, 36px) 12px 0; border-radius: 14px; background: radial-gradient(circle at 38% 34%, #fffaf2, #f1e3d2 48%, #d9c3aa); }
 html:not(.js) .stage-b { display: none; }
-/* The offer: the year in large, light type, a gold line, and the setup below it as a plain charge. */
-.deal { width: 100%; padding-top: 6px; text-align: center; }
-.deal[hidden] { display: none; }
-.deal h3 { margin: 0; font-size: clamp(17px, 1.45vw, 21px); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; }
-.deal p { margin: 0; }
-.deal .year { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 2px; font-size: 14.5px; line-height: 1.25; text-align: left; white-space: nowrap; }
-.deal b { margin: 0; font-size: clamp(36px, 3.3vw, 56px); font-weight: 300; line-height: 1.1; letter-spacing: -.045em; }
-.deal span { color: #865a1d; font-weight: 500; }
-.deal i { display: block; width: 82%; height: 2px; margin: 7px auto 8px; background: linear-gradient(90deg, #c7985500, #c79855 18%, #f3d9a4 50%, #c79855 82%, #c7985500); }
-.deal .setup { font-size: 14.5px; line-height: 1.3; color: var(--soft); }
-#cheer { min-height: 2.3em; display: grid; align-items: center; text-align: center; color: #7a4a1e; font: 400 clamp(20px, 1.6vw, 30px)/1.15 Mynerve, 'Segoe Print', cursive; rotate: -4deg; text-wrap: balance; }
+#cheer { min-height: 2.3em; display: grid; align-items: center; text-align: center; color: #7a4a1e; font: 400 clamp(21px, 1.9vw, 34px)/1.15 Mynerve, 'Segoe Print', cursive; rotate: -4deg; text-wrap: balance; }
 /* It takes the height it finds, and never asks for more. */
 .bottle { display: block; width: 100%; height: 0; min-height: 100%; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bulb { transform-box: fill-box; transform-origin: 50% 100%; }
 .glow { opacity: calc(var(--full, 0) * .85); }
 .marks path { opacity: .3; transition: opacity .4s, stroke-width .4s; }
@@ -403,56 +408,44 @@ details[open]::details-content { height: auto; }
   .screens { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .cal { aspect-ratio: auto; height: 340px; }
 }
+/* Tablets: the bottle gives its place to the columns. */
 @media (max-width: 1100px) {
-  .shop { grid-template-columns: minmax(0, 1fr) 176px; }
+  .fit { grid-template-columns: minmax(0, 1fr); }
+  .stage-b { display: none; }
   #matrix tr > :not(:first-child) { padding: 0 4px; }
-  #matrix .more { display: none; }
-  .fit { --rest: 246px; }
-  .stage-b { padding: 12px 8px 0; }
-  .deal .year { display: grid; justify-items: center; gap: 2px; text-align: center; }
-  .deal .setup { font-size: 13px; white-space: nowrap; }
-  #cheer { font-size: 19px; }
-  #matrix .btn { padding-inline: 4px; font-size: 14px; }
 }
-@media (min-width: 601px) and (max-width: 1180px) {
-}
+/* Phones: one package at a time, with the bottle in its corner. */
 @media (max-width: 760px) {
-  .fit { --rest: 325px; --row: clamp(20px, (100svh - var(--rest)) / 15, 42px); gap: 5px; padding-block: 6px; }
-  .fit .intro { min-height: 30px; }
+  .fit { gap: 10px; align-content: start; min-height: 0; padding-block: 14px 0; }
+  .fit .intro { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .fit .intro p { display: none; }
-  .fit h2 { font-size: 26px; }
-  .shop { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .stage-b { order: 0; height: 113px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 62px; gap: 0 10px; align-items: center; justify-items: start; padding: 5px 10px 0 14px; }
-  .deal { padding: 0; text-align: left; }
-  .deal h3 { font-size: 15px; }
-  .deal .year { display: flex; justify-content: start; gap: 10px; margin-top: -2px; font-size: 13px; line-height: 1.2; text-align: left; }
-  .deal b { font-size: 36px; }
-  .deal i { width: 100%; margin: 1px 0 2px; background: linear-gradient(90deg, #c79855, #f3d9a4 50%, #c7985500); }
-  .deal .setup { font-size: 13px; }
-  .bottle { grid-area: 1 / 2 / 3; }
-  #cheer { min-height: 0; font-size: clamp(14px, 4.15vw, 18px); white-space: nowrap; rotate: -1deg; transform-origin: 0 50%; }
-  #matrix { --gap: 5px; display: block; }
-  #matrix :is(thead, tbody) { display: table; width: 100%; table-layout: fixed; }
-  #matrix :is(thead, tbody) tr > :not(:first-child) { width: 50px; padding: 0; }
-  #matrix .heads > * { height: 78px; }
-  #matrix .heads th { padding-block: 3px !important; font-size: 13px; line-height: 1.12; letter-spacing: -.02em; vertical-align: bottom; }
-  .pname { margin-inline: -4px; font-size: 12.5px; letter-spacing: -.035em; }
-  .cost { margin-top: 1px; font-size: 11.5px; }
-  .cost b { display: block; font-size: 19px; }
-  .pick { display: block; margin: 0 -4px 2px; padding: 2px 0; border-radius: 6px; font-size: 9.5px; letter-spacing: -.03em; }
-  #matrix [scope="row"] { font-size: clamp(12.4px, 3.45vw, 16px); letter-spacing: -.015em; white-space: nowrap; }
-  /* The names take the whole line, and the clock is explained once, on top. */
-  #matrix small { display: none; }
-  #matrix .heads td { font-size: 13px; }
-  .key { display: flex; gap: 5px; align-items: center; margin-top: 2px; }
-  #matrix .key svg { width: 15px; margin: 0; }
-  /* The buttons share the whole width, so each one carries the name of its package. */
-  #matrix tfoot { display: block; }
-  #matrix tfoot tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 6px var(--gap) 0; }
-  #matrix tfoot td:first-child { display: none; }
-  #matrix tfoot td:not(:first-child) { width: auto; padding: 0 !important; }
-  #matrix tfoot b { display: block; margin: 0 0 3px; font-size: 13px; line-height: 1.2; }
-  #matrix tfoot .btn { min-height: 44px; padding: 4px; font-size: 14px; line-height: 1.15; }
+  .fit h2 { font-size: 28px; }
+  .fit .intro { position: relative; }
+  .when { grid-area: auto; justify-items: stretch; }
+  .when button { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
+  .when > span { position: absolute; right: 0; top: 10px; }
+  .js .tabs { display: grid; grid-template-columns: 1fr 1.35fr 1fr; border-bottom: 1px solid var(--line); }
+  .tabs button { min-height: 46px; margin-bottom: -1px; padding: 4px 2px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soft); font: 400 15.5px/1.2 Geologica, sans-serif; cursor: pointer; }
+  .tabs button[aria-pressed=true] { border-color: var(--dye); color: var(--ink); font-weight: 600; }
+  .shop { grid-template-columns: minmax(0, 1fr); }
+  .offer { padding: 20px 18px 18px; background: var(--tint); }
+  .js [data-show="0"] .offer:not([data-plan="0"]), .js [data-show="1"] .offer:not([data-plan="1"]), .js [data-show="2"] .offer:not([data-plan="2"]), .js .fit:not([data-show]) .offer:not([data-plan="1"]) { display: none; }
+  .js .shop { grid-area: 3 / 1; }
+  .js .offer > :is(h3, .cost, .setup) { padding-right: 80px; }
+  .js .offer h3 { min-height: 1.25em; }
+  .cost b { font-size: 47px; }
+  .pick { right: auto; left: 18px; }
+  .js .stage-b { display: contents; }
+  .bottle { grid-area: 3 / 1; z-index: 1; justify-self: end; align-self: start; width: 74px; height: 128px; min-height: 0; margin: 9px 12px 0 0; pointer-events: none; }
+  #cheer { grid-area: 4 / 1; min-height: 0; justify-self: center; font-size: 21px; rotate: -2deg; }
+  .offer ul { font-size: 16px; }
+  .all { grid-area: 5 / 1; }
+  #matrix { --gap: 5px; margin-bottom: 20px; }
+  #matrix tr > :not(:first-child) { width: 52px; padding: 0; }
+  #matrix thead th { font-size: 13px; letter-spacing: -.03em; vertical-align: bottom; padding-bottom: 6px !important; }
+  #matrix tbody tr > * { height: 40px; }
+  #matrix [scope="row"] { font-size: 14.5px; }
+  #matrix small { display: block; margin: 0; font-size: 13px; }
 }
 @media (max-width: 600px) {
   .cal { height: 380px; }

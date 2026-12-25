@@ -26,16 +26,44 @@
   /* packages: a quote opens the message with that package in it */
   const PACKS = ['το πακέτο «Φόρμα»', 'το πακέτο «Φόρμα + Σελίδα»', 'το πακέτο «Πλήρες»', 'κάτι εξατομικευμένο', 'μια ιστοσελίδα για την επιχείρησή μου']
   const CUSTOM = 3
-  // The table shows the month. The year and the setup are on the bottle, and here for whoever listens to the page.
-  document.querySelectorAll('[data-price]').forEach((x) => {
-    const price = site.prices[x.dataset.price]
-    if (!price) return
-    x.innerHTML = `<b>${price.month} €</b> τον μήνα<span class="sr">, ή ${price.year} € τον χρόνο. Στήσιμο ${price.setup} €, μία φορά.</span>`
-    $('vat').hidden = false
+  // Every package shows the month or the year, whichever the visitor picks. The setup is the same in both.
+  let when = 'month'
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  function price(x, animate) {
+    const next = site.prices[x.dataset.price]?.[when]
+    if (!next) return
+    x.innerHTML = `<b></b> <span>${when === 'month' ? 'τον μήνα' : 'τον χρόνο'}</span>`
+    const from = Number(x.dataset.now) || next
+    const start = performance.now()
+    const count = (now) => {
+      const t = animate && !still ? Math.min(1, Math.max(0, now - start) / 450) : 1
+      x.firstChild.textContent = `${Math.round(from + (next - from) * (1 - (1 - t) ** 3))} €`
+      if (t < 1 && x.dataset.now === String(next)) requestAnimationFrame(count)
+    }
+    x.dataset.now = next
+    count(start)
+  }
+  const costs = [...document.querySelectorAll('[data-price]')]
+  costs.forEach((x) => price(x))
+  document.querySelectorAll('[data-setup]').forEach((x) => {
+    const setup = site.prices[x.dataset.setup]?.setup
+    if (setup) x.textContent = `Στήσιμο ${setup} €, μία φορά`
+  })
+  $('when').hidden = !Object.values(site.prices).some(Boolean)
+  // The gift is written only while it is the same in every package.
+  const gifts = new Set(Object.values(site.prices).filter(Boolean).map((x) => 12 - x.year / x.month))
+  const [gift] = gifts
+  if (gifts.size === 1 && gift > 1 && Number.isInteger(gift)) $('gift').textContent = `${gift} μήνες δώρο`
+  $('when').addEventListener('click', (e) => {
+    const button = e.target.closest('button')
+    if (!button || button.dataset.when === when) return
+    when = button.dataset.when
+    $('when').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === button))
+    costs.forEach((x) => price(x, true))
   })
   let pack = Number(keep.read('pack') ?? -1) // -1: none asked for yet
   let edited = false
-  const want = () => `με ενδιαφέρει ${PACKS[pack] ?? 'η εφαρμογή σας'}`
+  const want = () => `με ενδιαφέρει ${PACKS[pack] ?? 'η εφαρμογή σας'}${pack < CUSTOM && when === 'year' ? ', με πληρωμή τον χρόνο' : ''}`
   function write() {
     $('message').value = `Καλησπέρα,\n\n${want()}. Θα ήθελα μια προσφορά.\n\n${pack === CUSTOM ? 'Θέλω να φτιάξουμε: \n\n' : ''}Ινστιτούτο: \nΌνομα: \nΤηλέφωνο: `
   }
