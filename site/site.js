@@ -92,19 +92,14 @@
   $('message').addEventListener('input', () => { typed($('message').value); $('sent').textContent = '' })
   $('reset').addEventListener('click', () => { typed(null); write(); $('sent').textContent = '' })
   if (site.email) $('send').textContent = 'Άνοιγμα στο email σας'
-  $('ask').addEventListener('submit', async (e) => {
+  $('ask').addEventListener('submit', (e) => {
     e.preventDefault()
     if (site.email) {
       location.href = `mailto:${site.email}?subject=${encodeURIComponent('Ζήτηση προσφοράς')}&body=${encodeURIComponent($('message').value)}`
       return
     }
-    try {
-      await navigator.clipboard.writeText($('message').value)
-      $('sent').textContent = 'Αντιγράφηκε.'
-    } catch {
-      $('message').select()
-      $('sent').textContent = 'Δεν αντιγράφηκε αυτόματα. Το κείμενο είναι επιλεγμένο, αντιγράψτε το από εκεί.'
-    }
+    // Εκκρεμεί: η πραγματική αποστολή. Ως τότε το κουμπί δεν λέει ότι στάλθηκε κάτι.
+    $('sent').textContent = 'Η αποστολή δεν λειτουργεί ακόμη. Το σάιτ είναι προσχέδιο.'
   })
 
   /* the bar: thin once the page moves, away on phones while one scrolls down, and a mark on the section in sight */
