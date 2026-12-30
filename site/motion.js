@@ -734,7 +734,7 @@ void main(){
   ]
   const hour = (s) => `${10 + Math.floor(s / 2)}:${s % 2 ? '30' : '00'}`
   const cal = $('cal')
-  cal.innerHTML = `${STAFF.map((x) => `<b>${x}</b>`).join('')}<div class="hours">${[10, 11, 12, 13, 14].map((x) => `<span>${x}:00</span>`).join('')}</div><div class="day"></div>`
+  cal.innerHTML = `${STAFF.map((x, i) => `<b>${x}${i ? ' <small>με το «Πλήρες»</small>' : ''}</b>`).join('')}<div class="hours">${[10, 11, 12, 13, 14].map((x) => `<span>${x}:00</span>`).join('')}</div><div class="day"></div>`
   const day = cal.querySelector('.day')
   const free = (visit, c, s) => c >= 0 && c < 2 && s >= 0 && s + visit.l <= SLOTS && visits.every((x) => x === visit || x.c !== c || s >= x.s + x.l || x.s >= s + visit.l)
   const ghost = document.createElement('i')
