@@ -196,4 +196,7 @@ footer a { padding: 13px 0; }
 }
 
 /* the tree that is a QR code from above */
-.m-tree .tree { height: min(108vw, 62svh); margin-inline: calc(var(--gut) * -1); }
+.small.m-tree { display: block; padding-block: 0; }
+.m-tree .hold { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 14px; padding: 40px var(--gut); }
+.js .m-tree.grove:not(.flat) .hold { padding-block: 0; }
+.m-tree .tree { height: min(112vw, 66svh); margin-inline: calc(var(--gut) * -1); }

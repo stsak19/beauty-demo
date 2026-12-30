@@ -159,8 +159,13 @@ html:not(.js) :is(.parts, .how) { display: none; }
 .screens { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 4vw, 64px); margin-top: 32px; }
 /* a day of appointments, with the client's side of the booking above it */
 /* the tree that is a QR code from above (tree.js); until it is drawn, or without 3D, the plain code shows */
-.grove { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-block: 24px; overflow: clip; }
-.tree { position: relative; display: grid; place-items: center; height: clamp(420px, calc(100svh - var(--bar) - 48px), 680px); }
+.hold { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-block: 24px; overflow: clip; }
+.tree { position: relative; display: grid; place-items: center; height: clamp(320px, calc(100svh - var(--bar) - 48px), 680px); }
+/* The section is taller than the screen and its picture stays put, so the scroll turns the tree. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .grove:not(.flat) { height: 280svh; }
+  .js .grove:not(.flat) .hold { position: sticky; top: var(--bar); height: calc(100svh - var(--bar)); }
+}
 .tree canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; cursor: grab; transition: opacity .6s; }
 .tree canvas:active { cursor: grabbing; }
 .tree img { width: 220px; }

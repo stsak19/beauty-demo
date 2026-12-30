@@ -62,7 +62,9 @@
 
   function grow(host, THREE) {
     const canvas = host.querySelector('canvas')
-    const button = host.parentElement.querySelector('[data-turn]')
+    const section = host.closest('.grove')
+    const pin = host.closest('.hold')
+    const button = section.querySelector('[data-turn]')
     let seed = 7
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
     const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
@@ -191,39 +193,33 @@
       gl.shadowMap.needsUpdate = true
     }
 
-    /* the hand: a mouse turns it every way, a finger only round, so the page still scrolls */
+    /* the scroll lifts the eye over the tree, and the hand only spins it. With reduced motion a button does it at once */
     let round = .5
     let up = SIDE
+    let spin = round
     let toRound = round
     let toUp = up
     let hold = null
     let idle = 0
     let stale = true
-    const say = () => { button.textContent = toUp > 1.2 ? 'Πίσω στο δέντρο' : 'Δείξτε το QR' }
-    const square = () => { toUp = TOP; toRound = Math.round(toRound / TURN) * TURN }
-    function flip() {
-      if (toUp > 1.2) { toUp = SIDE; toRound += .5 } else square()
-      say()
+    let above = false
+    button.hidden = !calm
+    button.addEventListener('click', () => { above = !above; button.textContent = above ? 'Πίσω στο δέντρο' : 'Δείξτε το QR' })
+    // 0 while the section arrives, 1 for its last quarter, so the code stands still long enough to be scanned.
+    function risen() {
+      if (calm) return above ? 1 : 0
+      const room = section.offsetHeight - pin.offsetHeight
+      const gone = pin.getBoundingClientRect().top - section.getBoundingClientRect().top
+      return ease(.08, .7, gone / Math.max(1, room))
     }
-    function drop() {
-      if (!hold) return
-      hold = null
-      if (toUp > 1.2) square()
-      say()
-    }
-    button.addEventListener('click', flip)
-    canvas.addEventListener('pointerdown', (e) => { if (e.button) return; canvas.setPointerCapture(e.pointerId); hold = { x: e.clientX, y: e.clientY, far: 0 } })
+    canvas.addEventListener('pointerdown', (e) => { if (e.button) return; canvas.setPointerCapture(e.pointerId); hold = { x: e.clientX } })
     canvas.addEventListener('pointermove', (e) => {
       if (!hold) return
-      const x = e.clientX - hold.x
-      const y = e.clientY - hold.y
-      hold = { x: e.clientX, y: e.clientY, far: hold.far + Math.abs(x) + Math.abs(y) }
-      toRound -= x * .009
-      if (e.pointerType !== 'touch') toUp = clamp(toUp + y * .007, .04, TOP)
+      spin -= (e.clientX - hold.x) * .009
+      hold.x = e.clientX
       idle = 0
     })
-    canvas.addEventListener('pointerup', () => { const tap = hold && hold.far < 6; if (tap) { hold = null; flip() } else drop() })
-    canvas.addEventListener('pointercancel', drop)
+    for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => { hold = null })
 
     let width = 0
     let height = 0
@@ -245,11 +241,14 @@
       const gap = Math.min(.05, (now - last) / 1000)
       last = now
       idle += gap
-      if (!calm && !hold && toUp < 1.2 && idle > 1.5) toRound += gap * .16
+      const lift = risen()
+      if (!calm && !hold && !lift && idle > 1.5) spin += gap * .16
+      toUp = mix(SIDE, TOP, lift)
+      toRound = mix(spin, Math.round(spin / TURN) * TURN, lift)
       // From above nothing moves, so nothing is drawn again.
-      if (!width || (!stale && !hold && up === toUp && round === toRound && (calm || up === TOP))) return
+      if (!width || (!stale && up === toUp && round === toRound && (calm || up === TOP))) return
       stale = false
-      const pull = calm ? 1 : 1 - Math.exp(-gap * (hold ? 16 : 3.6))
+      const pull = calm ? 1 : 1 - Math.exp(-gap * (hold ? 16 : 9))
       round = Math.abs(toRound - round) < .0004 ? toRound : mix(round, toRound, pull)
       up = Math.abs(toUp - up) < .0008 ? toUp : mix(up, toUp, pull)
       const flat = ease(.95, 1.53, up)
@@ -269,9 +268,10 @@
       if (falling) falling.instanceMatrix.needsUpdate = true
       // The lens gets longer towards the top, until the view is flat and every leaf sits on its module.
       const lens = mix(26, 1, flat)
-      const half = Math.max(mix(20.5, 25.2, flat), mix(25.6, 21, flat) * height / width)
+      const high = clamp((up - SIDE) / (TOP - SIDE), 0, 1)
+      const half = Math.max(mix(20.5, 25.2, flat), mix(25.6, 21, flat) * height / width) + 4.5 * Math.sin(Math.PI * high)
       const away = half / Math.tan(lens * Math.PI / 360)
-      const target = mix(11.8, 0, flat)
+      const target = mix(11.8, 0, high)
       const [cu, su, cr, sr] = [Math.cos(up), Math.sin(up), Math.cos(round), Math.sin(round)]
       Object.assign(camera, { fov: lens, aspect: width / height, near: Math.max(1, away - 70), far: away + 70 })
       camera.updateProjectionMatrix()
@@ -285,14 +285,13 @@
       if (seen && !running) { running = true; stale = true; last = performance.now(); requestAnimationFrame(frame) }
     }).observe(host)
     host.classList.add('grown')
-    button.hidden = false
   }
 
   const near = new IntersectionObserver((entries) => entries.forEach((x) => {
     if (!x.isIntersecting) return
     near.unobserve(x.target)
-    // Without 3D the plain code in the page stays.
-    load().then((THREE) => grow(x.target, THREE)).catch(() => {})
+    // Without 3D the plain code in the page stays, and the section needs no scroll of its own.
+    load().then((THREE) => grow(x.target, THREE)).catch(() => x.target.closest('.grove').classList.add('flat'))
   }), { rootMargin: '900px 0px' })
   document.querySelectorAll('[data-tree]').forEach((x) => near.observe(x))
 }
