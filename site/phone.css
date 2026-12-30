@@ -194,3 +194,6 @@ footer a { padding: 13px 0; }
   .vision { --draw: 0 !important; --cut: 50% !important; }
   .vision .turn::after { opacity: 1 !important; }
 }
+
+/* the tree that is a QR code from above */
+.m-tree .tree { height: min(108vw, 62svh); margin-inline: calc(var(--gut) * -1); }
