@@ -4,10 +4,18 @@ window.SITE = {
   name: '',
   email: '',
   phone: '',
-  // Σε ευρώ, χωρίς ΦΠΑ: τον μήνα, τον χρόνο, και το στήσιμο που πληρώνεται μία φορά. Με null δεν φαίνεται τιμή.
+  // Σε ευρώ, χωρίς ΦΠΑ: τον μήνα και τον χρόνο. Με null δεν φαίνεται τιμή.
   prices: {
-    form: { month: 9, year: 90, setup: 90 },
-    page: { month: 19, year: 190, setup: 190 },
-    full: { month: 35, year: 350, setup: 290 },
+    form: { month: 9, year: 90 },
+    page: { month: 19, year: 190 },
+    full: { month: 35, year: 350 },
   },
+  // Το στήσιμο, σε ευρώ, πληρώνεται μία φορά. Τα σύνολα των πακέτων βγαίνουν από εδώ.
+  setup: [
+    { what: 'Λογότυπο, χρώματα και ερωτήσεις φόρμας', price: 30, packs: ['form', 'page', 'full'] },
+    { what: 'Σελίδα με υπηρεσίες, τιμές και φωτογραφίες', price: 60, packs: ['page', 'full'] },
+    { what: 'Προφίλ και ημερολόγιο ομάδας', price: 40, packs: ['full'] },
+    { what: 'Εκτύπωση του QR', price: 15, packs: ['form', 'page', 'full'], optional: true },
+    { what: 'Πέρασμα των πελατών σας', price: 15, packs: ['form', 'page', 'full'], optional: true },
+  ],
 }

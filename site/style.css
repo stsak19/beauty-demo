@@ -335,6 +335,11 @@ footer a { padding: 8px 0; }
 /* One family of cards. The suggested one is the only dark one, and that alone sets it apart. */
 .offer { --quiet: var(--soft); --mark: #96765a; position: relative; display: flex; flex-direction: column; padding: clamp(20px, 3.7vh, 38px) clamp(15px, 1.5vw, 32px); border-radius: 26px; background: var(--card); transition: background .35s, translate .45s cubic-bezier(.2, .9, .3, 1.25), box-shadow .45s; }
 .offer:nth-child(2) { --quiet: #d9c8b6; --mark: #dfb27d; background: var(--dark); color: #fff; }
+/* the rows line up across the three cards, also when the setup opens */
+@supports (grid-template-rows: subgrid) {
+  .shop { grid-template-rows: repeat(5, auto) 1fr; row-gap: 0; }
+  .offer { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; }
+}
 .offer h3 { margin: 0; font-size: clamp(17px, 1.4vw, 21px); font-weight: 550; line-height: 1.25; letter-spacing: -.01em; }
 .offer p { margin: 0; }
 .pick { float: right; color: #e9c08e; font-size: 13.5px; font-weight: 400; line-height: 1.85; letter-spacing: 0; }
@@ -343,7 +348,18 @@ footer a { padding: 8px 0; }
 .cost i { align-self: flex-start; margin: .1em 0 0 .22em; color: var(--ink); font-size: clamp(23px, 2.1vw, 34px); font-style: normal; font-weight: 400; line-height: 1; }
 .cost span { margin-left: 8px; }
 .offer:nth-child(2) :is(.cost b, .cost i) { color: #fff; }
-.setup { margin-top: 5px !important; font-size: 14.5px; color: var(--quiet); }
+.setup { margin-top: 1px; font-size: 14.5px; color: var(--quiet); }
+.setup details { margin: 0; padding: 0; border: 0; background: none; }
+.setup summary { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 28px; padding: 0; font: inherit; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: 4px; list-style: none; cursor: pointer; }
+.setup summary::-webkit-details-marker { display: none; }
+.setup summary::after { content: ''; flex: none; width: 6px; height: 6px; margin-inline: 2px; border: solid var(--mark); border-width: 0 1.7px 1.7px 0; rotate: 45deg; translate: 0 -2px; transition: rotate .3s; }
+.setup details[open] summary::after { rotate: 225deg; translate: 0 2px; }
+.setup .bill { display: grid; gap: 7px; margin: 0; padding: 8px 0 2px; list-style: none; font-size: 14.5px; line-height: 1.3; }
+.setup .bill li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.setup .bill b { flex: none; font-weight: 550; font-variant-numeric: tabular-nums; }
+.setup .bill small { white-space: nowrap; font-size: inherit; color: var(--dye); }
+:is(.offer:nth-child(2), .m-pack[data-level="1"]) .bill small { color: var(--mark); }
+.setup .bill li:last-child { margin-top: 2px; padding-top: 8px; border-top: 1px solid rgb(150 118 90 / .35); }
 .offer .btn { justify-content: center; min-height: 48px; margin: clamp(14px, 2.6vh, 28px) 0; padding: 6px 10px; border-radius: 30px; background: #fff; color: var(--ink); font-size: 15.5px; text-align: center; box-shadow: 0 1px 2px rgb(60 40 20 / .07), 0 5px 16px rgb(60 40 20 / .07); transition: background .25s, color .25s; }
 .offer .btn:hover { background: var(--ink); color: #fff; }
 .offer:nth-child(2) .btn { background: #f0d3ab; color: #35261a; box-shadow: none; }
@@ -360,7 +376,7 @@ footer a { padding: 8px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .offer { translate: none !important; transition: none; } }
 .lead { font-size: 14.5px; color: var(--quiet); }
-.offer ul { display: grid; gap: clamp(8px, 1.5vh, 15px); margin: clamp(9px, 1.6vh, 15px) 0 0; padding: 0; list-style: none; font-size: clamp(15px, 1.06vw, 17px); line-height: 1.3; }
+.offer ul { display: grid; align-content: start; gap: clamp(8px, 1.5vh, 15px); margin: clamp(9px, 1.6vh, 15px) 0 0; padding: 0; list-style: none; font-size: clamp(15px, 1.06vw, 17px); line-height: 1.3; }
 .offer li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; align-items: center; }
 .offer li svg, #matrix svg { display: block; width: 16px; fill: none; stroke: var(--mark, #96765a); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* what the package before already gives, said first and loudest */

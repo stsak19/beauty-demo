@@ -45,10 +45,18 @@
   }
   const costs = [...document.querySelectorAll('[data-price]')]
   costs.forEach((x) => price(x))
+  // The setup says its total, and opens to what each part of it costs.
+  const sum = (rows) => rows.reduce((all, x) => all + x.price, 0)
   document.querySelectorAll('[data-setup]').forEach((x) => {
-    const setup = site.prices[x.dataset.setup]?.setup
-    if (setup) x.textContent = `Στήσιμο ${setup} €, μία φορά`
+    const rows = (site.setup ?? []).filter((y) => y.packs.includes(x.dataset.setup))
+    if (!rows.length) return
+    const must = rows.filter((y) => !y.optional)
+    const line = (what, cost) => `<li><span>${what}</span><b>${cost} €</b></li>`
+    x.innerHTML = `<details><summary>Στήσιμο ${must.length < rows.length ? 'έως ' : ''}${sum(rows)} €, μία φορά</summary><ul class="bill">${rows.map((y) => line(y.what + (y.optional ? ' <small>προαιρετικό</small>' : ''), y.price)).join('')}${must.length < rows.length ? line('Χωρίς τα προαιρετικά', sum(must)) : ''}</ul></details>`
   })
+  // On a computer the three open together, so that they can be compared.
+  const bills = [...document.querySelectorAll('.offer .setup details')]
+  bills.forEach((x) => x.addEventListener('toggle', () => bills.forEach((y) => { y.open = x.open })))
   const switches = [...document.querySelectorAll('.when')]
   switches.forEach((x) => { x.hidden = !Object.values(site.prices).some(Boolean) })
   // The gift is written only while it is the same in every package.

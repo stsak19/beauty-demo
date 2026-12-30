@@ -125,7 +125,12 @@ html:not(.js) .m-steps { display: none; }
 .m-pack .cost b { grid-row: 1 / 3; font-size: clamp(54px, 15.4vw, 66px); }
 .m-pack .cost i { margin: 3px 0 0; font-size: 26px; }
 .m-pack .cost span { margin: 0; line-height: 1.2; }
-.m-pack .setup { margin-top: 10px !important; font-size: 16px; line-height: 1.35; color: var(--quiet); }
+.m-pack .setup { margin-top: 10px; font-size: 16px; }
+.m-pack .setup summary { min-height: 48px; }
+.m-pack .setup .bill { gap: 10px; margin: 0; padding: 4px 0 6px; font-size: 16px; }
+.m-pack .setup .bill li { display: flex; gap: 14px; align-items: baseline; }
+.m-pack .setup .bill span { display: block; }
+.m-pack:not([data-level="1"]) .bill li small { color: var(--dye); }
 .m-pack[data-level="1"] :is(.cost b, .cost i) { color: #fff; }
 .m-for { margin-top: 12px; font-size: 18px; line-height: 1.35; text-wrap: balance; }
 .m-pack .btn { margin: 16px 0 0; }
