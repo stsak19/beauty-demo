@@ -370,8 +370,8 @@ void main(){
   let beat = -1
   let stop = -1
   // Which step tells about each card. The last step has two cards: the consent and the signature.
-  const STEP = [0, 1, 2, 3, 3]
-  const SIGN = 4
+  const STEP = [0, 1, 2, 2]
+  const SIGN = 3
   const phone = cards[0].parentElement
   // On a small screen the heading and its paragraph scroll away before the steps begin.
   let head = 0
@@ -385,12 +385,11 @@ void main(){
     if (at === stop) return
     stop = at
     cards.forEach((x, k) => { x.inert = k !== at })
-    phone.classList.toggle('first', at < 2)
+    phone.classList.toggle('first', at < 1)
     const i = STEP[at]
     if (i === beat) return
     beat = i
     beats.forEach((x, k) => { x.classList.toggle('now', k === i); x.firstElementChild.setAttribute('aria-expanded', String(k === i)) })
-    document.querySelector('.qr').classList.toggle('gone', i !== 1)
   }
   beats.forEach((x, i) => x.firstElementChild.addEventListener('click', () => {
     const top = story.getBoundingClientRect().top + scrollY

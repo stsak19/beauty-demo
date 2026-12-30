@@ -33,7 +33,7 @@ a { color: inherit; text-underline-offset: 5px; }
 
 [hidden] { display: none !important; }
 /* Phones have sections of their own, in phone.css. */
-.small:not(.btn), #more { display: none; }
+.small:not(.btn) { display: none; }
 .sprite { position: absolute; width: 0; height: 0; }
 
 /* opening */
@@ -215,6 +215,10 @@ details p { padding: 0 24px 22px; max-width: 40em; }
 .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(28px, 6vw, 110px); padding: var(--pad) var(--gut) 40px; }
 .contact > * { display: grid; gap: 14px; align-content: start; }
 .contact p { max-width: 32em; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.who label { display: grid; gap: 6px; }
+.who label:first-child { grid-column: 1 / -1; }
+.who input { width: 100%; min-height: 52px; padding: 10px 24px; border: 0; border-radius: 26px; background: #fff; color: var(--ink); font: 350 16px/1.4 Geologica, sans-serif; }
 textarea { width: 100%; padding: 22px 24px; border: 0; border-radius: 26px; background: #fff; color: var(--ink); font: 350 16px/1.55 Geologica, sans-serif; resize: vertical; box-shadow: 0 26px 50px -20px rgb(60 40 20 / .22); }
 #sent { min-height: 1.6em; }
 footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; padding: 20px var(--gut) 28px; border-top: 1px solid rgb(85 66 47 / .16); font-size: 15px; }
@@ -248,7 +252,7 @@ footer a { padding: 8px 0; }
 .paper .stain { stroke: rgb(150 105 60 / .28); stroke-width: 3.5; }
 
 /* the form, told by the scroll */
-.js .story { height: calc(340vh + var(--head, 0px)); }
+.js .story { height: calc(250vh + var(--head, 0px)); }
 .pin { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 110px); align-items: center; padding: calc(var(--bar) + 8px) var(--gut) 16px; overflow: clip; }
 #form { scroll-margin-top: calc(var(--bar) * -1); }
 /* On a small screen the heading scrolls away (`--head` is its height) before the steps stay in place. */
@@ -277,7 +281,6 @@ footer a { padding: 8px 0; }
 .card:nth-child(2) { --k: 1; }
 .card:nth-child(3) { --k: 2; }
 .card:nth-child(4) { --k: 3; }
-.card:nth-child(5) { --k: 4; }
 .reel .phone::after { content: ''; position: absolute; z-index: 2; right: 4px; top: 3%; width: 4px; height: 22%; border-radius: 2px; background: rgb(43 33 26 / .5); translate: 0 calc(var(--at, 0) * 82%); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .reel .phone.rolls::after { opacity: 1; }
 /* The menu at the bottom of the phone stays put while the sheet scrolls behind it. */
@@ -287,9 +290,6 @@ footer a { padding: 8px 0; }
 #pad { position: absolute; left: 9.6%; top: 39.95%; width: 80.8%; height: 12.8%; touch-action: none; cursor: crosshair; }
 #pad.inked { background: #fff; }
 #wipe { position: absolute; left: 9.2%; top: 54.2%; width: 32.5%; height: 5.8%; padding: 0; border: 1px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); font: 550 1.85cqh/1 Geologica, sans-serif; cursor: pointer; }
-.qr { position: absolute; left: calc(50% - 25svh - min(8vw, 96px)); bottom: 9%; z-index: 3; display: grid; gap: 8px; width: clamp(116px, 11vw, 158px); padding: 14px; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 16px 40px rgb(60 40 20 / .24); font-size: 14px; font-weight: 600; text-align: center; text-decoration: none; rotate: -5deg; transition: translate .6s cubic-bezier(.4, 0, .2, 1), rotate .6s, opacity .4s, visibility .6s; }
-.qr img { width: 100%; }
-.qr.gone { translate: -40px 130%; rotate: -24deg; opacity: 0; visibility: hidden; }
 @keyframes call { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dye) 60%, transparent); } to { box-shadow: 0 0 0 20px transparent; } }
 
 /* one day to play with */
@@ -515,7 +515,6 @@ details[open]::details-content { height: auto; }
   .js .beats button::after { width: 24px; height: 24px; background-size: 15px; }
   .beats p { padding-bottom: 0; font-size: 16px; line-height: 1.45; }
   .reel, .reel .phone { height: 100%; }
-  .js .qr { left: 0; bottom: 6%; width: 104px; }
   html:not(.js) .reel { height: 600px; }
   .screens { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .cal { aspect-ratio: auto; height: 340px; }

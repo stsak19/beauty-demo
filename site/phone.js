@@ -30,7 +30,7 @@
   }), { rootMargin: '0px 0px -28% 0px' })
   document.querySelectorAll('.m-week, .m-pack[data-level]').forEach((x) => seen.observe(x))
 
-  /* the form: the three steps play once in sight, and a tap on a word shows its step */
+  /* the form: the two steps play once in sight, and a tap on a word shows its step */
   const screen = document.querySelector('.m-phone')
   const steps = [...document.querySelectorAll('.m-steps button')]
   let next
@@ -38,7 +38,7 @@
     screen.dataset.at = i
     steps.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)))
   }
-  const play = (i) => { step(i); if (i < 2) next = setTimeout(play, 2400, i + 1) }
+  const play = (i) => { step(i); if (i < 1) next = setTimeout(play, 2400, i + 1) }
   steps.forEach((x, i) => x.addEventListener('click', () => { start.disconnect(); clearTimeout(next); screen.classList.add('shown'); step(i) }))
   step(0)
   const start = new IntersectionObserver(([x]) => {
@@ -49,15 +49,8 @@
   }, { threshold: .7 })
   start.observe(screen)
 
-  /* questions: the first ones, then all */
+  /* questions: all closed */
   if (phone.matches) document.querySelector('.faq details[open]').open = false
-  $('more').addEventListener('click', () => {
-    const list = $('more').parentElement
-    const rest = [...list.querySelectorAll('details:not(.key)')]
-    list.append(...rest)
-    document.querySelector('.faq').classList.add('full')
-    rest[0].querySelector('summary').focus({ preventScroll: true })
-  })
 
   /* the message is the one site.js keeps ready, and the phone's own share sheet sends it */
   const message = $('message')
@@ -66,13 +59,14 @@
   show()
   $('m-send').addEventListener('click', async () => {
     const { email } = window.SITE
+    const text = window.SITE.text($('m-contact'))
     if (email) {
-      location.href = `mailto:${email}?subject=${encodeURIComponent('Ζήτηση προσφοράς')}&body=${encodeURIComponent(message.value)}`
+      location.href = `mailto:${email}?subject=${encodeURIComponent('Ζήτηση προσφοράς')}&body=${encodeURIComponent(text)}`
       return
     }
     try {
-      if (navigator.share) return await navigator.share({ text: message.value })
-      await navigator.clipboard.writeText(message.value)
+      if (navigator.share) return await navigator.share({ text })
+      await navigator.clipboard.writeText(text)
       $('m-sent').textContent = 'Το μήνυμα αντιγράφηκε. Επικολλήστε το όπου θέλετε να το στείλετε.'
     } catch (error) {
       if (error.name !== 'AbortError') $('m-sent').textContent = 'Δεν άνοιξε η αποστολή. Δοκιμάστε ξανά.'

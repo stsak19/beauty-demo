@@ -24,7 +24,7 @@
   })
 
   /* packages: a quote opens the message with that package in it */
-  const PACKS = ['το πακέτο «Φόρμα»', 'το πακέτο «Φόρμα + Σελίδα»', 'το πακέτο «Πλήρες»', 'κάτι εξατομικευμένο', 'μια ιστοσελίδα για την επιχείρησή μου']
+  const PACKS = ['το πακέτο «Φόρμα»', 'το πακέτο «Φόρμα + Σελίδα»', 'το πακέτο «Πλήρες»', 'κάτι εξατομικευμένο', 'μια ιστοσελίδα από την αρχή']
   const CUSTOM = 3
   // Every package shows the month or the year, whichever the visitor picks. The setup is the same in both.
   let when = 'month'
@@ -74,24 +74,25 @@
   let edited = false
   const want = () => `με ενδιαφέρει ${PACKS[pack] ?? 'η εφαρμογή σας'}${pack < CUSTOM && when === 'year' ? ', με πληρωμή τον χρόνο' : ''}`
   function write() {
-    $('message').value = `Καλησπέρα,\n\n${want()}. Θα ήθελα μια προσφορά.\n\n${pack === CUSTOM ? 'Θέλω να φτιάξουμε: \n\n' : ''}Ινστιτούτο: \nΌνομα: \nΤηλέφωνο: `
+    $('message').value = `Καλησπέρα,\n\n${want()}. Θα ήθελα μια προσφορά.${pack === CUSTOM ? '\n\nΘέλω να φτιάξουμε: ' : ''}`
   }
   document.querySelectorAll('[data-pack]').forEach((a) => a.addEventListener('click', () => {
     pack = Number(a.dataset.pack)
     keep.write('pack', pack)
     if (!edited) return write()
     // What the reader has written stays, only the package in it changes.
-    $('message').value = $('message').value.replace(/με ενδιαφέρει (η εφαρμογή σας|κάτι εξατομικευμένο|μια ιστοσελίδα για την επιχείρησή μου|το πακέτο «[^»]*»)/, want())
+    $('message').value = $('message').value.replace(/με ενδιαφέρει (η εφαρμογή σας|κάτι εξατομικευμένο|μια ιστοσελίδα από την αρχή|το πακέτο «[^»]*»)/, want())
     typed($('message').value)
   }))
 
-  /* message */
+  /* message: what is in the big box, and under it the details from the small ones that are filled in */
+  site.text = (section) => [$('message').value.trim(), [...section.querySelectorAll('.who input')].filter((x) => x.value.trim()).map((x) => `${x.name}: ${x.value.trim()}`).join('\n')].filter(Boolean).join('\n\n')
   function typed(text) {
     edited = text !== null
     $('reset').hidden = !edited
-    keep.write('message', text)
+    keep.write('note', text)
   }
-  const draft = keep.read('message')
+  const draft = keep.read('note')
   if (draft !== null) {
     $('message').value = draft
     typed(draft)
@@ -103,7 +104,7 @@
   $('ask').addEventListener('submit', (e) => {
     e.preventDefault()
     if (site.email) {
-      location.href = `mailto:${site.email}?subject=${encodeURIComponent('Ζήτηση προσφοράς')}&body=${encodeURIComponent($('message').value)}`
+      location.href = `mailto:${site.email}?subject=${encodeURIComponent('Ζήτηση προσφοράς')}&body=${encodeURIComponent(site.text($('contact')))}`
       return
     }
     // Εκκρεμεί: η πραγματική αποστολή. Ως τότε το κουμπί δεν λέει ότι στάλθηκε κάτι.

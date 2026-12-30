@@ -30,14 +30,14 @@ header.away:not(:focus-within) { translate: 0 -101%; }
 /* what every section shares */
 .small:not(.btn) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: var(--pad) var(--gut); }
 .small > h2 + p { font-size: 18px; color: var(--soft); }
-.small .btn, .faq #more { justify-content: center; width: 100%; min-height: 56px; font-size: 17px; }
+.small .btn { justify-content: center; width: 100%; min-height: 56px; font-size: 17px; }
 .small h3 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
 .small svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .small :target, .small:focus { outline: none; }
 
 /* the form: one phone, and what its screen shows at each step */
 .small.m-form, .small.m-dates { padding-bottom: 0; }
-.m-steps { display: flex; justify-content: space-between; margin-top: 4px; }
+.m-steps { display: flex; justify-content: center; gap: 44px; margin-top: 4px; }
 html:not(.js) .m-steps { display: none; }
 .m-steps button { min-height: 48px; padding: 4px 0; border: 0; background: none; color: #75665a; font: 500 clamp(18px, 5.4vw, 22px)/1.2 Geologica, sans-serif; cursor: pointer; transition: color .3s; }
 .m-steps button::after { content: ''; display: block; height: 3px; margin-top: 5px; border-radius: 2px; background: var(--dye); scale: 0 1; transform-origin: left; transition: scale .4s; }
@@ -46,11 +46,7 @@ html:not(.js) .m-steps { display: none; }
 .m-phone { position: relative; justify-self: center; width: min(100%, 300px); height: 318px; margin-top: 6px; border: 9px solid #2b211a; border-bottom: 0; border-radius: 46px 46px 0 0; background: var(--tint); overflow: hidden; }
 .m-phone::before { content: ''; position: absolute; z-index: 1; left: 50%; top: 11px; width: 76px; height: 21px; margin-left: -38px; border-radius: 12px; background: #2b211a; }
 .m-phone > div { position: absolute; inset: 0; display: grid; align-content: center; padding: 34px 20px 0; visibility: hidden; opacity: 0; transition: opacity .35s, visibility .35s; }
-.m-phone[data-at="0"] .m-scan, .m-phone[data-at="1"] .m-ask, .m-phone[data-at="2"] .m-sign { visibility: visible; opacity: 1; }
-.m-scan { justify-items: center; background: #59483a; }
-.m-scan > div { position: relative; padding: 16px; border-radius: 20px; background: #fff; }
-.m-scan > div::after { content: ''; position: absolute; left: -14px; right: -14px; top: 50%; height: 3px; border-radius: 2px; background: #f0d3ab; }
-.m-scan img { display: block; width: 156px; }
+.m-phone[data-at="0"] .m-ask, .m-phone[data-at="1"] .m-sign { visibility: visible; opacity: 1; }
 .m-ask fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; border: 0; }
 .m-ask legend { float: left; grid-column: 1 / -1; padding: 0; margin-bottom: 14px; font-size: 27px; font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
 .m-ask label { display: grid; place-items: center; min-height: 72px; border-radius: 20px; background: #fff; font-size: 20px; font-weight: 500; cursor: pointer; transition: background .25s, color .25s; }
@@ -165,12 +161,12 @@ html:not(.js) .m-steps { display: none; }
 .faq { gap: 22px; }
 .faq summary { min-height: 60px; padding: 14px 20px; font-size: 18px; line-height: 1.3; }
 .faq details p { padding: 0 20px 20px; font-size: 17px; }
-.js .faq:not(.full) details:not(.key) { display: none; }
-.js .faq:not(.full) #more { display: flex; margin-top: 14px; background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
 
 /* the message */
 .m-contact { padding-bottom: 40px; }
 .m-contact blockquote { margin: 8px 0 4px; padding: 20px 22px; border-radius: 24px; background: #fff; font-size: 18px; line-height: 1.45; }
+.m-contact .who { grid-template-columns: minmax(0, 1fr); margin: 8px 0; font-size: 17px; }
+.m-contact .who input { min-height: 56px; padding-inline: 20px; font-size: 17px; }
 .m-contact .btn { min-height: 62px; font-size: 19px; }
 html { scroll-padding-top: 0; }
 #m-sent:empty { display: none; }
@@ -180,15 +176,13 @@ footer a { padding: 13px 0; }
 
 /* what moves when it comes in sight */
 @media (prefers-reduced-motion: no-preference) {
-  .js .m-phone[data-at="0"] .m-scan > div::after { animation: sweep 1.9s .2s ease-in-out both; }
-  .js .m-phone:not(.shown) path, .js .m-phone:not([data-at="2"]) path { stroke-dashoffset: 1; }
-  .js .m-phone[data-at="2"].shown path { transition: stroke-dashoffset 1.6s .3s ease-in-out; }
+  .js .m-phone:not(.shown) path, .js .m-phone:not([data-at="1"]) path { stroke-dashoffset: 1; }
+  .js .m-phone[data-at="1"].shown path { transition: stroke-dashoffset 1.6s .3s ease-in-out; }
   .js .m-week .new { transition: scale .6s .3s cubic-bezier(.3, 1.4, .5, 1), opacity .4s .3s; }
   .js .m-week:not(.shown) .new { scale: .7; opacity: 0; }
   .js .liq { transform: translateY(var(--from)); transition: transform 1.7s .15s cubic-bezier(.35, 1.25, .5, 1); }
   .js .shown .liq { transform: translateY(var(--to)); }
 }
-@keyframes sweep { from { top: 4%; } 50% { top: 94%; } to { top: 50%; } }
 /* the narrowest phones */
 @media (max-width: 374px) {
   .m-pack h3 { font-size: 21px; }
