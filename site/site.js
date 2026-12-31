@@ -24,7 +24,7 @@
   })
 
   /* packages: a quote opens the message with that package in it */
-  const PACKS = ['το πακέτο «Φόρμα»', 'το πακέτο «Φόρμα + Σελίδα»', 'το πακέτο «Πλήρες»', 'κάτι εξατομικευμένο', 'μια ιστοσελίδα από την αρχή']
+  const PACKS = ['το πακέτο «Core»', 'το πακέτο «Plus»', 'το πακέτο «Pro»', 'κάτι εξατομικευμένο', 'μια ιστοσελίδα από την αρχή']
   const CUSTOM = 3
   // Every package shows the month or the year, whichever the visitor picks. The setup is the same in both.
   let when = 'month'

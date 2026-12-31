@@ -6,9 +6,9 @@ window.SITE = {
   phone: '',
   // Σε ευρώ, χωρίς ΦΠΑ: τον μήνα και τον χρόνο. Με null δεν φαίνεται τιμή.
   prices: {
-    form: { month: 9, year: 90 },
-    page: { month: 19, year: 190 },
-    full: { month: 35, year: 350 },
+    form: { month: 10, year: 100 },
+    page: { month: 20, year: 200 },
+    full: { month: 25, year: 250 },
   },
   // Το στήσιμο, σε ευρώ, πληρώνεται μία φορά. Τα σύνολα των πακέτων βγαίνουν από εδώ.
   setup: [
